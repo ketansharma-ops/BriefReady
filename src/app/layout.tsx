@@ -1,24 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { Bebas_Neue, Inter, IBM_Plex_Mono } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter } from "next/font/google";
 import "./globals.css";
 
-const bebasNeue = Bebas_Neue({
-  weight: "400",
+const plusJakartaSans = Plus_Jakarta_Sans({
+  weight: ["500", "600", "700", "800"],
   subsets: ["latin"],
-  variable: "--font-bebas-neue",
+  variable: "--font-jakarta",
   display: "swap",
 });
 
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-  display: "swap",
-});
-
-const ibmPlexMono = IBM_Plex_Mono({
-  weight: ["400", "500", "600"],
-  subsets: ["latin"],
-  variable: "--font-ibm-plex-mono",
   display: "swap",
 });
 
@@ -37,7 +30,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0F0F0E",
+  themeColor: "#F6F4EF",
   width: "device-width",
   initialScale: 1,
 };
@@ -45,14 +38,14 @@ export const viewport: Viewport = {
 const themeInitScript = `
 (function() {
   try {
-    var saved = localStorage.getItem('briefready_theme_v1');
+    var saved = localStorage.getItem('briefready_theme_v2');
     var root = document.documentElement;
-    if (saved === 'light') {
-      root.classList.remove('dark');
-      root.classList.add('light');
-    } else {
+    if (saved === 'dark') {
       root.classList.remove('light');
       root.classList.add('dark');
+    } else {
+      root.classList.remove('dark');
+      root.classList.add('light');
     }
   } catch (e) {}
 })();
@@ -66,7 +59,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`dark ${bebasNeue.variable} ${inter.variable} ${ibmPlexMono.variable}`}
+      className={`light ${plusJakartaSans.variable} ${inter.variable}`}
       suppressHydrationWarning
     >
       <head>

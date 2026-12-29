@@ -57,18 +57,18 @@ export function ProjectBriefEditor({
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-5 border-b border-[var(--br-border)]">
         <div className="space-y-1.5">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="px-2.5 py-0.5 rounded-full bg-[var(--br-accent-soft)] border border-[var(--br-accent-border)] font-mono text-[11px] font-medium text-[#F45127]">
-              Brief v{brief.version}
+            <span className="label-meta text-[var(--br-accent)]">
+              Editable Project Brief · v{brief.version}
             </span>
-            <span className="font-mono text-[11px] text-[var(--br-muted)]">
+            <span className="text-xs text-[var(--br-muted)]">
               Updated {formatTimestamp(brief.generatedAt)}
             </span>
           </div>
-          <h3 className="font-display text-4xl sm:text-5xl leading-[0.9] text-[var(--br-ink)]">
+          <h3 className="font-display text-2xl sm:text-3xl leading-tight text-[var(--br-ink)]">
             {brief.projectTitle}
           </h3>
-          <p className="text-sm text-[var(--br-muted)]">
-            Unresolved decisions remain marked{" "}
+          <p className="text-sm text-[var(--br-ink-2)]">
+            Unresolved decisions remain explicitly marked{" "}
             <strong className="text-[var(--br-ink)]">&ldquo;To be confirmed.&rdquo;</strong>
           </p>
         </div>
@@ -77,7 +77,7 @@ export function ProjectBriefEditor({
           <button
             type="button"
             onClick={onRegenerate}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--br-surface-elevated)] hover:bg-[var(--br-surface-hover)] border border-[var(--br-border-strong)] text-xs font-medium text-[var(--br-ink)] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--br-card)] hover:bg-[var(--br-card-hover)] border border-[var(--br-border-strong)] text-xs font-semibold text-[var(--br-ink)] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Sync from Findings
@@ -85,7 +85,7 @@ export function ProjectBriefEditor({
           <button
             type="button"
             onClick={handleCopyBrief}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#F45127] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold shadow-md shadow-[#F45127]/20 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" />
             Copy Entire Brief
@@ -101,15 +101,15 @@ export function ProjectBriefEditor({
           return (
             <div
               key={section.id}
-              className="rounded-2xl border border-[var(--br-border)] bg-[var(--br-surface-elevated)] overflow-hidden"
+              className="border border-[var(--br-border)] bg-[var(--br-surface)]"
             >
-              <div className="px-5 py-4 bg-[var(--br-surface-sunken)]/70 border-b border-[var(--br-border)] flex flex-wrap items-center justify-between gap-3">
+              <div className="px-4 sm:px-6 py-3.5 bg-[var(--br-card)] border-b border-[var(--br-border)] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-baseline gap-3">
-                  <span className="font-mono text-xs font-semibold text-[#F45127]">
+                  <span className="text-xs font-bold tabular-nums text-[var(--br-accent)]">
                     {section.number}
                   </span>
                   <div>
-                    <h4 className="font-display text-2xl leading-none tracking-[0.02em] text-[var(--br-ink)]">
+                    <h4 className="font-sans text-base font-semibold leading-snug text-[var(--br-ink)]">
                       {section.title}
                     </h4>
                     <p className="text-xs text-[var(--br-muted)] mt-0.5">
@@ -126,14 +126,14 @@ export function ProjectBriefEditor({
                       )
                     }
                     className={cn(
-                      "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer",
+                      "inline-flex items-center gap-1 px-2.5 py-1 border text-xs font-medium transition-colors cursor-pointer",
                       section.userNote.trim()
-                        ? "bg-[#F45127] text-white border-[#F45127]"
-                        : "bg-[var(--br-surface-elevated)] text-[var(--br-ink-secondary)] border-[var(--br-border)] hover:border-[var(--br-border-strong)]"
+                        ? "bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] border-[var(--br-dark-band)]"
+                        : "bg-[var(--br-surface)] text-[var(--br-ink-2)] border-[var(--br-border)] hover:border-[var(--br-border-strong)]"
                     )}
                   >
-                    <StickyNote className="w-3.5 h-3.5" />
-                    {section.userNote.trim() ? "Edit Note" : "Note"}
+                    <StickyNote className="w-3 h-3" />
+                    {section.userNote.trim() ? "Edit Note" : "Add Note"}
                   </button>
                   <button
                     type="button"
@@ -154,21 +154,21 @@ export function ProjectBriefEditor({
                       setEditingItemId(newId);
                       setEditingText("New note or scope line — edit inline.");
                     }}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--br-surface-elevated)] border border-[var(--br-border)] hover:border-[var(--br-border-strong)] text-xs font-medium text-[var(--br-ink)] cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--br-surface)] border border-[var(--br-border)] hover:border-[var(--br-border-strong)] text-xs font-medium text-[var(--br-ink)] cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5" />
+                    <Plus className="w-3 h-3" />
                     Line
                   </button>
                 </div>
               </div>
 
-              <div className="p-5 space-y-3">
+              <div className="p-4 sm:p-6 space-y-3 font-sans">
                 {section.items.map((item) => {
                   if (item.removed) {
                     return (
                       <div
                         key={item.id}
-                        className="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl bg-[var(--br-surface-sunken)] border border-dashed border-[var(--br-border-strong)] text-xs text-[var(--br-muted)]"
+                        className="flex items-center justify-between gap-3 px-3 py-2 bg-[var(--br-bg)] border border-dashed border-[var(--br-border)] text-xs text-[var(--br-muted)]"
                       >
                         <span className="line-through truncate">{item.text}</span>
                         <button
@@ -181,7 +181,7 @@ export function ProjectBriefEditor({
                               ),
                             }))
                           }
-                          className="inline-flex items-center gap-1 text-xs font-medium text-[var(--br-ink)] hover:text-[#F45127] shrink-0 cursor-pointer"
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--br-ink)] hover:text-[var(--br-accent)] shrink-0 cursor-pointer"
                         >
                           <RotateCcw className="w-3 h-3" />
                           Restore
@@ -196,26 +196,28 @@ export function ProjectBriefEditor({
                     <div
                       key={item.id}
                       className={cn(
-                        "p-4 rounded-xl border border-[var(--br-border)] bg-[var(--br-surface)]",
+                        "p-3.5 border border-[var(--br-border)]",
                         item.status === "CONFIRMED" &&
-                          "border-l-[3px] border-l-[#F45127]",
+                          "bg-[var(--br-bg)] border-l-[3px] border-l-[var(--br-accent)]",
                         item.status === "UNCLEAR" &&
-                          "border-l-[3px] border-l-[var(--br-peach-ink)] bg-[var(--br-peach-bg)]/45"
+                          "bg-[var(--br-peach)]/55 border-l-[3px] border-l-[var(--br-peach-ink)]",
+                        item.status === "MISSING" && "bg-[var(--br-card)]/65",
+                        item.status === "NOTE" && "bg-[var(--br-surface)]"
                       )}
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                         <div className="flex flex-wrap items-center gap-2">
                           <span
                             className={cn(
-                              "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold",
+                              "px-2 py-0.5 text-[10px] uppercase tracking-[0.06em] font-semibold",
                               item.status === "CONFIRMED" &&
-                                "bg-[var(--br-accent-soft)] text-[#F45127]",
+                                "bg-[var(--br-accent-soft)] text-[var(--br-accent)]",
                               item.status === "UNCLEAR" &&
-                                "bg-[var(--br-peach-bg)] text-[var(--br-peach-ink)]",
+                                "bg-[var(--br-peach)] text-[var(--br-peach-ink)] border border-[var(--br-peach-border)]",
                               item.status === "MISSING" &&
-                                "bg-[var(--br-surface-hover)] text-[var(--br-ink-secondary)]",
+                                "bg-[var(--br-missing-badge-bg)] text-[var(--br-missing-badge-ink)]",
                               item.status === "NOTE" &&
-                                "bg-[var(--br-surface-elevated)] text-[var(--br-ink)] border border-[var(--br-border-strong)]"
+                                "bg-[var(--br-card)] text-[var(--br-ink)] border border-[var(--br-border)]"
                             )}
                           >
                             {item.status === "CONFIRMED"
@@ -224,7 +226,7 @@ export function ProjectBriefEditor({
                                 ? "USER NOTE"
                                 : `${item.status} · To be confirmed`}
                           </span>
-                          <span className="font-mono text-[10px] text-[var(--br-muted)]">
+                          <span className="text-[11px] text-[var(--br-muted)]">
                             {item.sourceType}
                           </span>
                         </div>
@@ -238,7 +240,7 @@ export function ProjectBriefEditor({
                                 setEditingText(item.text);
                               }}
                               aria-label="Edit brief line"
-                              className="text-[var(--br-muted)] hover:text-[var(--br-ink)] p-1.5 rounded-lg hover:bg-[var(--br-surface-hover)] cursor-pointer"
+                              className="text-[var(--br-muted)] hover:text-[var(--br-ink)] p-1 cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </button>
@@ -257,7 +259,7 @@ export function ProjectBriefEditor({
                                 setEditingItemId(null);
                                 onNotify("Brief item updated.", "success");
                               }}
-                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F45127] text-white text-xs font-medium cursor-pointer"
+                              className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[var(--br-accent)] text-white text-[11px] font-semibold cursor-pointer"
                             >
                               <Check className="w-3 h-3" />
                               Save
@@ -274,7 +276,7 @@ export function ProjectBriefEditor({
                               }))
                             }
                             aria-label="Remove brief line"
-                            className="text-[var(--br-muted)] hover:text-[#F45127] p-1.5 rounded-lg hover:bg-[var(--br-surface-hover)] cursor-pointer"
+                            className="text-[var(--br-muted)] hover:text-[var(--br-accent)] p-1 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -286,16 +288,16 @@ export function ProjectBriefEditor({
                           rows={2}
                           value={editingText}
                           onChange={(e) => setEditingText(e.target.value)}
-                          className="w-full rounded-lg bg-[var(--br-surface-sunken)] border border-[#F45127] px-3 py-2 text-sm text-[var(--br-ink)] focus:outline-none"
+                          className="w-full bg-[var(--br-surface)] border border-[var(--br-accent)] px-3 py-2 text-sm text-[var(--br-ink)] focus:outline-none"
                         />
                       ) : (
-                        <p className="text-sm text-[var(--br-ink)] leading-relaxed">
+                        <p className="text-[14.5px] text-[var(--br-ink)] leading-[1.65]">
                           {item.text}
                         </p>
                       )}
 
                       {item.evidenceQuote && !isEditing && (
-                        <p className="text-xs italic text-[var(--br-muted)] mt-2 border-l-2 border-[#F45127]/60 pl-2.5">
+                        <p className="text-xs italic text-[var(--br-muted)] mt-1.5 border-l-2 border-[var(--br-accent)]/60 pl-2.5">
                           Evidence: &ldquo;{item.evidenceQuote}&rdquo;
                         </p>
                       )}
@@ -314,7 +316,7 @@ export function ProjectBriefEditor({
                   <div className="pt-2">
                     <label
                       htmlFor={`note-${section.id}`}
-                      className="label-meta text-[var(--br-muted)] block mb-1.5"
+                      className="text-xs font-medium text-[var(--br-muted)] block mb-1.5"
                     >
                       User Note (Appended to Exports)
                     </label>
@@ -329,7 +331,7 @@ export function ProjectBriefEditor({
                         }))
                       }
                       placeholder="Add internal reminders, assumptions to verify, or meeting notes..."
-                      className="w-full rounded-xl bg-[var(--br-surface-sunken)] border border-[var(--br-border)] focus:border-[#F45127] px-3.5 py-2.5 text-sm text-[var(--br-ink)] focus:outline-none"
+                      className="w-full bg-[var(--br-bg)] border border-[var(--br-border)] focus:border-[var(--br-accent)] px-3 py-2 text-sm text-[var(--br-ink)] focus:outline-none"
                     />
                   </div>
                 )}

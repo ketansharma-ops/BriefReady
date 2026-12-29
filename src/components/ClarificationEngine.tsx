@@ -67,14 +67,13 @@ export function ClarificationEngine({
 
   return (
     <div className="grid lg:grid-cols-12 gap-6 items-start">
-      {/* Main Questions */}
       <div className="lg:col-span-8 space-y-5">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 border-b border-[var(--br-border)]">
           <div>
-            <span className="label-meta text-[#F45127]">
+            <span className="label-meta text-[var(--br-accent)]">
               Interactive Clarification Engine
             </span>
-            <h3 className="font-display text-4xl sm:text-5xl leading-[0.9] text-[var(--br-ink)] mt-1">
+            <h3 className="font-display text-2xl sm:text-3xl leading-tight text-[var(--br-ink)] mt-1">
               Resolve Open Questions
             </h3>
             <p className="text-sm text-[var(--br-muted)] mt-1.5">
@@ -84,29 +83,29 @@ export function ClarificationEngine({
           <button
             type="button"
             onClick={onRegenerateBrief}
-            className="inline-flex items-center justify-center gap-2 bg-[#F45127] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-md shadow-[#F45127]/20 transition-colors cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-2 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold px-4 py-3 transition-colors cursor-pointer shrink-0"
           >
             <RefreshCw className="w-3.5 h-3.5" />
             Regenerate Brief
           </button>
         </div>
 
-        <div className="rounded-xl bg-[var(--br-surface-elevated)] border border-[var(--br-border)] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[var(--br-card)] border border-[var(--br-border)] px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <MessageSquare className="w-4 h-4 text-[#F45127]" />
+            <MessageSquare className="w-4 h-4 text-[var(--br-accent)]" />
             <span className="text-sm font-medium text-[var(--br-ink)]">
               {resolvedCount} of {items.length} question
               {items.length === 1 ? "" : "s"} resolved or answered
             </span>
           </div>
-          <span className="font-mono text-[11px] text-[var(--br-muted)]">
+          <span className="text-xs text-[var(--br-muted)]">
             Source: Client Clarification
           </span>
         </div>
 
         {items.length === 0 ? (
-          <div className="p-8 rounded-2xl border border-[var(--br-border)] bg-[var(--br-surface-elevated)] text-center space-y-2">
-            <CheckCircle2 className="w-8 h-8 text-[#F45127] mx-auto" />
+          <div className="p-8 border border-[var(--br-border)] bg-[var(--br-surface)] text-center space-y-2">
+            <CheckCircle2 className="w-8 h-8 text-[var(--br-accent)] mx-auto" />
             <p className="font-semibold text-[var(--br-ink)]">
               No open clarification questions remaining.
             </p>
@@ -126,24 +125,24 @@ export function ClarificationEngine({
                   key={finding.id}
                   id={`clarify-${finding.id}`}
                   className={cn(
-                    "rounded-2xl border border-[var(--br-border)] bg-[var(--br-surface-elevated)] overflow-hidden transition-shadow",
-                    isHighlighted && "ring-2 ring-[#F45127]"
+                    "border border-[var(--br-border)] bg-[var(--br-surface)] transition-shadow",
+                    isHighlighted && "ring-2 ring-[var(--br-accent)]"
                   )}
                 >
-                  <div className="px-5 py-3 bg-[var(--br-surface-sunken)] border-b border-[var(--br-border)] flex flex-wrap items-center justify-between gap-2">
+                  <div className="px-4 sm:px-5 py-3 bg-[var(--br-card)] border-b border-[var(--br-border)] flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
-                      <span className="font-mono text-xs font-semibold text-[#F45127]">
+                      <span className="text-xs font-bold tabular-nums text-[var(--br-accent)]">
                         Q{String(idx + 1).padStart(2, "0")}
                       </span>
                       <span
                         className={cn(
-                          "px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold",
+                          "px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.04em]",
                           finding.status === "CONFIRMED" &&
-                            "bg-[var(--br-accent-soft)] text-[#F45127]",
+                            "bg-[var(--br-accent-soft)] text-[var(--br-accent)]",
                           finding.status === "UNCLEAR" &&
-                            "bg-[var(--br-peach-bg)] text-[var(--br-peach-ink)]",
+                            "bg-[var(--br-peach)] text-[var(--br-peach-ink)] border border-[var(--br-peach-border)]",
                           finding.status === "MISSING" &&
-                            "bg-[var(--br-surface-hover)] text-[var(--br-ink-secondary)]"
+                            "bg-[var(--br-missing-badge-bg)] text-[var(--br-missing-badge-ink)]"
                         )}
                       >
                         {finding.status}
@@ -171,7 +170,7 @@ export function ClarificationEngine({
                     </button>
                   </div>
 
-                  <div className="p-5 space-y-3.5">
+                  <div className="p-4 sm:p-5 space-y-3.5">
                     <p className="text-[15px] font-medium text-[var(--br-ink)] leading-snug">
                       &ldquo;
                       {finding.suggestedQuestion ||
@@ -180,15 +179,15 @@ export function ClarificationEngine({
                     </p>
 
                     {finding.originalStatus !== finding.status && (
-                      <p className="font-mono text-[11px] text-[var(--br-peach-ink)] bg-[var(--br-peach-bg)] border border-[var(--br-peach-border)] px-2.5 py-1 rounded-lg inline-block">
-                        {finding.originalStatus} → {finding.status} · {finding.sourceType}
+                      <p className="text-xs font-medium text-[var(--br-peach-ink)] bg-[var(--br-peach)] border border-[var(--br-peach-border)] px-2.5 py-1 inline-block">
+                        Reclassified: {finding.originalStatus} → {finding.status}
                       </p>
                     )}
 
                     <div className="space-y-1.5">
                       <label
                         htmlFor={`answer-${finding.id}`}
-                        className="label-meta text-[var(--br-muted)] block"
+                        className="text-xs font-medium text-[var(--br-muted)] block"
                       >
                         Client Clarification Answer
                       </label>
@@ -203,7 +202,7 @@ export function ClarificationEngine({
                           }))
                         }
                         placeholder="Paste or type the client's reply here..."
-                        className="w-full rounded-xl bg-[var(--br-surface-sunken)] border border-[var(--br-border)] focus:border-[#F45127] px-3.5 py-2.5 text-sm text-[var(--br-ink)] placeholder:text-[var(--br-muted)]/70 focus:outline-none focus:ring-1 focus:ring-[#F45127]/40"
+                        className="w-full bg-[var(--br-bg)] border border-[var(--br-border)] px-3.5 py-2.5 text-sm text-[var(--br-ink)] placeholder:text-[var(--br-muted)] focus:outline-none focus:border-[var(--br-accent)]"
                       />
                     </div>
 
@@ -213,7 +212,7 @@ export function ClarificationEngine({
                           htmlFor={`status-${finding.id}`}
                           className="text-xs text-[var(--br-muted)]"
                         >
-                          Status:
+                          Update status:
                         </label>
                         <select
                           id={`status-${finding.id}`}
@@ -224,7 +223,7 @@ export function ClarificationEngine({
                               [finding.id]: e.target.value as FindingStatus,
                             }))
                           }
-                          className="rounded-lg bg-[var(--br-surface-sunken)] border border-[var(--br-border-strong)] px-3 py-1.5 font-mono text-[11px] text-[var(--br-ink)] focus:outline-none focus:border-[#F45127]"
+                          className="bg-[var(--br-bg)] border border-[var(--br-border-strong)] px-2.5 py-1.5 text-xs font-semibold text-[var(--br-ink)] focus:outline-none focus:border-[var(--br-accent)]"
                         >
                           <option value="CONFIRMED">CONFIRMED</option>
                           <option value="UNCLEAR">UNCLEAR (Still TBC)</option>
@@ -242,7 +241,7 @@ export function ClarificationEngine({
                             selectedStatus
                           );
                         }}
-                        className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--br-ink)] hover:bg-[#F45127] hover:text-white disabled:opacity-40 text-[var(--br-bg)] text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed"
+                        className="inline-flex items-center gap-2 px-4 py-2 bg-[var(--br-dark-band)] hover:bg-[var(--br-accent)] disabled:opacity-40 text-[var(--br-dark-ink)] text-xs font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed"
                       >
                         <Save className="w-3.5 h-3.5" />
                         Save Answer
@@ -256,43 +255,42 @@ export function ClarificationEngine({
         )}
       </div>
 
-      {/* Activity History */}
-      <aside className="lg:col-span-4 rounded-2xl border border-[var(--br-border)] bg-[var(--br-surface-elevated)] overflow-hidden lg:sticky lg:top-20">
-        <div className="px-5 py-4 border-b border-[var(--br-border)] flex items-center justify-between">
+      <aside className="lg:col-span-4 border border-[var(--br-dark-border)] bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] lg:sticky lg:top-20">
+        <div className="px-5 py-4 border-b border-[var(--br-dark-border)] flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <History className="w-4 h-4 text-[#F45127]" />
-            <span className="text-sm font-semibold text-[var(--br-ink)]">
+            <History className="w-4 h-4 text-[var(--br-accent)]" />
+            <span className="text-xs font-semibold uppercase tracking-[0.06em]">
               Activity History
             </span>
           </div>
-          <span className="px-2 py-0.5 rounded-full bg-[var(--br-surface-sunken)] font-mono text-[10px] text-[var(--br-muted)]">
-            {activityLog.length}
+          <span className="text-xs text-[var(--br-dark-muted)]">
+            {activityLog.length} events
           </span>
         </div>
         <div className="p-5 max-h-[480px] overflow-y-auto space-y-4">
           {activityLog.length === 0 ? (
-            <p className="text-sm text-[var(--br-muted)] leading-relaxed">
+            <p className="text-sm text-[var(--br-dark-muted)] leading-relaxed">
               Every saved client answer, reclassification, and brief regeneration
-              is recorded here for full traceability.
+              will be recorded here for traceability.
             </p>
           ) : (
             activityLog.map((ev) => (
               <div
                 key={ev.id}
-                className="border-l-2 border-[#F45127] pl-3.5 space-y-1"
+                className="border-l-2 border-[var(--br-accent)] pl-3.5 space-y-1"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[#F45127]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.05em] text-[var(--br-accent)]">
                     {ev.sourceType}
                   </span>
-                  <span className="font-mono text-[10px] text-[var(--br-muted)]">
+                  <span className="text-[11px] text-[var(--br-dark-muted)]">
                     {formatRelativeTime(ev.timestamp)}
                   </span>
                 </div>
-                <p className="text-sm text-[var(--br-ink)] font-medium leading-snug">
+                <p className="text-sm text-[var(--br-dark-ink)] font-medium leading-snug">
                   {ev.findingTitle}
                 </p>
-                <p className="text-xs text-[var(--br-muted)] leading-relaxed">
+                <p className="text-xs text-[var(--br-dark-muted)] leading-relaxed">
                   {ev.summary}
                 </p>
               </div>

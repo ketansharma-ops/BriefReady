@@ -23,64 +23,57 @@ export function Navbar({ onStartAnalysing, engineLabel, isLive }: NavbarProps) {
 
   return (
     <header
-      className="sticky top-0 z-40 border-b border-[var(--br-border)] backdrop-blur-xl"
+      className="sticky top-0 z-40 backdrop-blur-sm border-b border-[var(--br-border)]"
       style={{ backgroundColor: "var(--br-header-bg)" }}
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Brand */}
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
         <a
           href="#top"
           className="flex items-center gap-2.5 group br-focus shrink-0"
         >
-          <BrandMark className="w-8 h-8 transition-transform group-hover:scale-105" />
-          <span className="font-display text-[25px] leading-none tracking-[0.05em] text-[var(--br-ink)]">
-            BRIEFREADY
+          <BrandMark className="w-7 h-7 transition-transform group-hover:scale-[1.03]" />
+          <span className="font-display text-lg font-extrabold tracking-[-0.02em] text-[var(--br-ink)]">
+            BriefReady
           </span>
         </a>
 
-        {/* Centered Pill Navigation */}
-        <nav
-          aria-label="Primary"
-          className="hidden md:flex items-center gap-1 p-1 rounded-full bg-[var(--br-surface-elevated)] border border-[var(--br-border)]"
-        >
+        <nav aria-label="Primary" className="hidden md:flex items-center gap-7">
           {NAV_LINKS.map((item) => (
             <a
               key={item.href}
               href={item.href}
-              className="px-3.5 py-1.5 rounded-full text-xs font-medium text-[var(--br-ink-secondary)] hover:text-[var(--br-ink)] hover:bg-[var(--br-surface-hover)] transition-colors br-focus"
+              className="text-sm font-medium text-[var(--br-ink-2)] hover:text-[var(--br-accent)] transition-colors br-focus py-1"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        {/* Right Controls */}
         <div className="hidden md:flex items-center gap-2.5 shrink-0">
           <div
             title={engineLabel}
-            className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[var(--br-border)] bg-[var(--br-surface-elevated)]"
+            className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 border border-[var(--br-border)] bg-[var(--br-card)]"
           >
             <span
               className={`w-1.5 h-1.5 rounded-full ${
-                isLive ? "bg-[#F45127] animate-br-pulse-dot" : "bg-[var(--br-muted)]"
+                isLive ? "bg-[var(--br-accent)]" : "bg-[var(--br-muted)]"
               }`}
             />
-            <span className="text-[11px] font-medium text-[var(--br-ink-secondary)]">
-              {isLive ? "AI Connected" : "Demo Mode"}
+            <span className="text-xs font-medium text-[var(--br-ink)]">
+              {isLive ? "AI Ready" : "Demo Mode"}
             </span>
           </div>
           <ThemeToggle />
           <button
             type="button"
             onClick={onStartAnalysing}
-            className="inline-flex items-center gap-2 bg-[#F45127] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold px-4 py-2.5 rounded-lg shadow-sm shadow-[#F45127]/25 transition-all cursor-pointer br-focus"
+            className="inline-flex items-center gap-2 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold px-4 py-2.5 border border-[var(--br-accent)] transition-colors cursor-pointer br-focus"
           >
             Start Analysing
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        {/* Mobile Controls */}
         <div className="flex md:hidden items-center gap-2">
           <ThemeToggle />
           <button
@@ -88,23 +81,22 @@ export function Navbar({ onStartAnalysing, engineLabel, isLive }: NavbarProps) {
             onClick={() => setMobileOpen((v) => !v)}
             aria-label={mobileOpen ? "Close navigation menu" : "Open navigation menu"}
             aria-expanded={mobileOpen}
-            className="w-9 h-9 rounded-lg inline-flex items-center justify-center border border-[var(--br-border-strong)] bg-[var(--br-surface-elevated)] text-[var(--br-ink)] br-focus"
+            className="p-2 border border-[var(--br-border-strong)] bg-[var(--br-surface)] text-[var(--br-ink)] br-focus cursor-pointer"
           >
             {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
           </button>
         </div>
       </div>
 
-      {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="md:hidden border-t border-[var(--br-border)] bg-[var(--br-surface)] px-4 py-4 space-y-3 animate-br-fade-up">
+        <div className="md:hidden border-t border-[var(--br-border)] bg-[var(--br-bg)] px-4 py-4 space-y-3 animate-br-fade-up">
           <div className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
                 onClick={() => setMobileOpen(false)}
-                className="text-sm font-medium text-[var(--br-ink)] hover:text-[#F45127] py-2.5 px-2 rounded-lg hover:bg-[var(--br-surface-hover)]"
+                className="text-sm font-medium text-[var(--br-ink)] hover:text-[var(--br-accent)] py-2.5 border-b border-[var(--br-border)]"
               >
                 {item.label}
               </a>
@@ -116,10 +108,10 @@ export function Navbar({ onStartAnalysing, engineLabel, isLive }: NavbarProps) {
               setMobileOpen(false);
               onStartAnalysing();
             }}
-            className="w-full inline-flex items-center justify-center gap-2 bg-[#F45127] text-white text-sm font-semibold px-4 py-3 rounded-xl"
+            className="w-full inline-flex items-center justify-center gap-2 bg-[var(--br-accent)] text-white text-sm font-semibold px-4 py-3"
           >
             Start Analysing
-            <ArrowRight className="w-4 h-4" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </div>
       )}

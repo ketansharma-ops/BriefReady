@@ -3,7 +3,7 @@
 import React, { useSyncExternalStore } from "react";
 import { Moon, Sun } from "lucide-react";
 
-const THEME_KEY = "briefready_theme_v1";
+const THEME_KEY = "briefready_theme_v2";
 
 function subscribe(callback: () => void) {
   const observer = new MutationObserver(callback);
@@ -14,21 +14,21 @@ function subscribe(callback: () => void) {
   return () => observer.disconnect();
 }
 
-function getSnapshot(): "dark" | "light" {
-  return document.documentElement.classList.contains("light") ? "light" : "dark";
+function getSnapshot(): "light" | "dark" {
+  return document.documentElement.classList.contains("dark") ? "dark" : "light";
 }
 
-function getServerSnapshot(): "dark" | "light" {
-  return "dark";
+function getServerSnapshot(): "light" | "dark" {
+  return "light";
 }
 
 export function ThemeToggle() {
   const theme = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   const toggle = () => {
-    const next = theme === "dark" ? "light" : "dark";
+    const next = theme === "light" ? "dark" : "light";
     const root = document.documentElement;
-    root.classList.remove("dark", "light");
+    root.classList.remove("light", "dark");
     root.classList.add(next);
     try {
       window.localStorage.setItem(THEME_KEY, next);
@@ -41,14 +41,20 @@ export function ThemeToggle() {
     <button
       type="button"
       onClick={toggle}
-      aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-      title={`Switch to ${theme === "dark" ? "light" : "dark"} theme`}
-      className="inline-flex items-center justify-center w-9 h-9 rounded-lg border border-[var(--br-border-strong)] bg-[var(--br-surface-elevated)] hover:bg-[var(--br-surface-hover)] text-[var(--br-ink)] transition-colors cursor-pointer br-focus"
+      aria-label={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+      title={`Switch to ${theme === "light" ? "dark" : "light"} mode`}
+      className="inline-flex items-center gap-1.5 px-3 py-2 border border-[var(--br-border-strong)] bg-[var(--br-surface)] hover:bg-[var(--br-card)] text-[var(--br-ink)] text-xs font-semibold transition-colors cursor-pointer br-focus shrink-0"
     >
-      {theme === "dark" ? (
-        <Sun className="w-4 h-4 text-[#F8D9CC]" />
+      {theme === "light" ? (
+        <>
+          <Moon className="w-3.5 h-3.5 text-[var(--br-accent)]" />
+          <span className="hidden sm:inline">Dark</span>
+        </>
       ) : (
-        <Moon className="w-4 h-4 text-[#171717]" />
+        <>
+          <Sun className="w-3.5 h-3.5 text-[var(--br-peach-ink)]" />
+          <span className="hidden sm:inline">Light</span>
+        </>
       )}
     </button>
   );

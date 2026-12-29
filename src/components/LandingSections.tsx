@@ -12,7 +12,7 @@ const WORKFLOW_STEPS = [
   {
     num: "01",
     title: "Paste Request",
-    desc: "Drop any raw client message—email, chat log, or rough notes—into the workspace.",
+    desc: "Drop any raw client message—email, chat log, or bullet notes—into the workspace.",
   },
   {
     num: "02",
@@ -22,7 +22,7 @@ const WORKFLOW_STEPS = [
   {
     num: "03",
     title: "Classify Findings",
-    desc: "Separate CONFIRMED, UNCLEAR, and MISSING decisions—each tied to exact quotes.",
+    desc: "Separate confirmed, unclear, and missing decisions—each tied to exact source quotes.",
   },
   {
     num: "04",
@@ -32,7 +32,7 @@ const WORKFLOW_STEPS = [
   {
     num: "05",
     title: "Generate Brief",
-    desc: "Edit your structured brief and export for WhatsApp, email, PDF, or dev handoff.",
+    desc: "Edit your structured brief and export for WhatsApp, email, PDF, or developer handoff.",
   },
 ];
 
@@ -53,78 +53,81 @@ const CORE_FEATURES = [
     num: "03",
     icon: Layers,
     title: "Multi-Format Generator",
-    desc: "Transform the exact same reviewed findings into WhatsApp messages, formal emails, downloadable PDF briefs, and developer handoffs—with every TBC label preserved.",
+    desc: "Transform the exact same reviewed findings into WhatsApp messages, formal emails, downloadable PDF project briefs, and developer handoffs—with every TBC label preserved.",
   },
 ];
 
 export function LandingSections({ onStartAnalysing }: LandingSectionsProps) {
   return (
     <>
-      {/* How It Works */}
       <section
         id="how-it-works"
-        className="border-b border-[var(--br-border)] bg-[var(--br-surface)] py-20 lg:py-24 scroll-mt-16"
+        className="bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] border-b border-[var(--br-dark-border)] py-16 lg:py-24 bg-tech-grid-dark scroll-mt-16"
       >
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[var(--br-dark-border)]">
             <div className="space-y-2.5">
-              <span className="label-meta text-[#F45127]">
+              <span className="label-meta text-[var(--br-accent)]">
                 Workflow · How It Works
               </span>
-              <h2 className="font-display text-5xl sm:text-6xl leading-[0.9] text-[var(--br-ink)]">
-                Five Steps From Raw Text
+              <h2 className="font-display text-3xl sm:text-5xl leading-[1.08] text-[var(--br-dark-ink)]">
+                Five steps from raw text
                 <br />
-                To Verified Scope.
+                to verified scope.
               </h2>
             </div>
-            <p className="text-[var(--br-muted)] max-w-md text-sm sm:text-[15px] leading-relaxed">
-              BriefReady replaces messy guesswork with a calm, structured
-              document-review pipeline built for real client engagements.
+            <p className="text-[var(--br-dark-muted)] max-w-md text-sm sm:text-[15px] leading-relaxed">
+              BriefReady is not a generic chatbot. It is a calm, structured
+              document-review workflow built for real client engagements.
             </p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {WORKFLOW_STEPS.map((step) => (
+            {WORKFLOW_STEPS.map((step, idx) => (
               <div
                 key={step.num}
-                className="rounded-2xl bg-[var(--br-surface-elevated)] border border-[var(--br-border)] hover:border-[#F45127]/45 p-5 flex flex-col justify-between transition-all hover:-translate-y-0.5 group"
+                className="relative bg-[var(--br-dark-surface)] border border-[var(--br-dark-border)] hover:border-[var(--br-accent)] p-5 flex flex-col justify-between transition-colors group"
               >
                 <div>
-                  <span className="inline-flex items-center justify-center px-2.5 py-1 rounded-md bg-[var(--br-accent-soft)] text-[#F45127] font-mono text-xs font-semibold mb-5">
-                    {step.num}
-                  </span>
-                  <h3 className="font-semibold text-[15px] text-[var(--br-ink)] leading-snug">
+                  <div className="flex items-center justify-between mb-5">
+                    <span className="text-xs font-bold tabular-nums px-2 py-0.5 bg-[var(--br-accent)]/15 text-[var(--br-accent)]">
+                      {step.num}
+                    </span>
+                    {idx < WORKFLOW_STEPS.length - 1 && (
+                      <ArrowRight className="w-4 h-4 text-[#5C5852] group-hover:text-[var(--br-accent)] hidden lg:block transition-colors" />
+                    )}
+                  </div>
+                  <h3 className="font-semibold text-[15px] text-[var(--br-dark-ink)] leading-snug">
                     {step.title}
                   </h3>
-                  <p className="text-xs sm:text-[13px] text-[var(--br-muted)] mt-2 leading-relaxed">
+                  <p className="text-sm text-[var(--br-dark-muted)] mt-2 leading-relaxed">
                     {step.desc}
                   </p>
                 </div>
-                <div className="h-[2px] w-8 rounded-full bg-[var(--br-border-strong)] group-hover:w-14 group-hover:bg-[#F45127] mt-6 transition-all" />
+                <div className="h-[2px] w-10 bg-[var(--br-dark-border)] group-hover:bg-[var(--br-accent)] mt-6 transition-colors" />
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Core Features */}
       <section
         id="features"
-        className="border-b border-[var(--br-border)] bg-[var(--br-bg)] py-20 lg:py-24 scroll-mt-16"
+        className="bg-[var(--br-peach)] text-[var(--br-ink)] border-b border-[var(--br-peach-border)] py-16 lg:py-24 scroll-mt-16"
       >
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 pb-6 border-b border-[var(--br-peach-border)]">
             <div className="space-y-2.5">
-              <span className="label-meta text-[#F45127]">
+              <span className="label-meta text-[var(--br-peach-ink)]">
                 Differentiators · Core Features
               </span>
-              <h2 className="font-display text-5xl sm:text-6xl leading-[0.9] text-[var(--br-ink)]">
-                Engineered For Evidence,
+              <h2 className="font-display text-3xl sm:text-5xl leading-[1.08] text-[var(--br-ink)]">
+                Engineered for evidence,
                 <br />
-                Not Guesswork.
+                not guesswork.
               </h2>
             </div>
-            <p className="text-[var(--br-muted)] max-w-md text-sm sm:text-[15px] leading-relaxed">
+            <p className="text-[var(--br-ink-2)] max-w-md text-sm sm:text-[15px] leading-relaxed">
               Every feature reinforces one promise: never let an AI assumption
               become an accidental commitment.
             </p>
@@ -136,21 +139,19 @@ export function LandingSections({ onStartAnalysing }: LandingSectionsProps) {
               return (
                 <article
                   key={feat.num}
-                  className="rounded-2xl br-surface-card p-6 sm:p-8 flex flex-col justify-between hover:border-[#F45127]/40 transition-colors"
+                  className="bg-[var(--br-surface)] border border-[var(--br-border)] p-6 sm:p-7 flex flex-col justify-between"
                 >
                   <div>
-                    <div className="flex items-center justify-between mb-6">
-                      <div className="w-11 h-11 rounded-xl bg-[var(--br-accent-soft)] border border-[var(--br-accent-border)] flex items-center justify-center">
-                        <Icon className="w-5 h-5 text-[#F45127]" />
-                      </div>
-                      <span className="font-mono text-xs text-[var(--br-muted)]">
+                    <div className="flex items-center justify-between pb-4 mb-5 border-b border-[var(--br-border)]">
+                      <span className="text-xs font-bold tabular-nums text-[var(--br-accent)]">
                         {feat.num}
                       </span>
+                      <Icon className="w-5 h-5 text-[var(--br-ink)]" strokeWidth={1.75} />
                     </div>
-                    <h3 className="font-display text-3xl leading-[0.95] text-[var(--br-ink)]">
+                    <h3 className="font-display text-xl sm:text-2xl leading-snug text-[var(--br-ink)]">
                       {feat.title}
                     </h3>
-                    <p className="text-sm text-[var(--br-ink-secondary)] mt-3 leading-relaxed">
+                    <p className="text-sm sm:text-[15px] text-[var(--br-ink-2)] mt-3 leading-relaxed">
                       {feat.desc}
                     </p>
                   </div>
@@ -161,34 +162,34 @@ export function LandingSections({ onStartAnalysing }: LandingSectionsProps) {
         </div>
       </section>
 
-      {/* About / Rule */}
       <section
         id="about"
-        className="border-b border-[var(--br-border)] bg-[var(--br-surface)] py-20 scroll-mt-16"
+        className="bg-[var(--br-bg)] border-b border-[var(--br-border)] py-16 lg:py-20 bg-tech-dots scroll-mt-16"
       >
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="rounded-2xl bg-[var(--br-peach-bg)] border border-[var(--br-peach-border)] p-8 sm:p-12 grid lg:grid-cols-12 gap-8 items-center">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-5 space-y-2.5">
-              <span className="label-meta text-[var(--br-peach-ink)]">
-                About · The Golden Rule
+              <span className="label-meta text-[var(--br-accent)]">
+                About · The Rule
               </span>
-              <h2 className="font-display text-5xl sm:text-6xl leading-[0.9] text-[var(--br-ink)]">
-                Never Invent
+              <h2 className="font-display text-3xl sm:text-5xl leading-[1.08] text-[var(--br-ink)]">
+                Never invent
                 <br />
-                Requirements.
+                requirements.
               </h2>
             </div>
-            <div className="lg:col-span-7 space-y-4">
+            <div className="lg:col-span-7 bg-[var(--br-surface)] border border-[var(--br-border)] p-6 sm:p-8 space-y-4">
               <p className="text-base sm:text-lg text-[var(--br-ink)] leading-relaxed font-medium">
                 Most scope creep begins before a single line of code is written—when
                 vague phrases like &ldquo;modern&rdquo;, &ldquo;simple&rdquo;, or
                 &ldquo;ASAP&rdquo; are silently turned into assumptions.
               </p>
-              <p className="text-sm sm:text-[15px] text-[var(--br-ink-secondary)] leading-relaxed">
-                BriefReady treats every raw client message as untrusted data,
-                verifies every quote programmatically against the source, and
-                keeps unresolved items visibly marked{" "}
-                <span className="font-mono text-xs px-2 py-0.5 rounded-md bg-[var(--br-surface)] border border-[var(--br-border-strong)] text-[var(--br-ink)]">
+              <p className="text-sm sm:text-[15px] text-[var(--br-ink-2)] leading-relaxed">
+                BriefReady was designed for freelancers, developers, designers, and
+                small teams who want calm, commercial-grade clarity on day one. Your
+                raw client message is treated as untrusted data, every quote is
+                verified programmatically, and unresolved items remain visibly marked{" "}
+                <span className="text-xs font-semibold bg-[var(--br-peach)] px-2 py-0.5 text-[var(--br-peach-ink)]">
                   To be confirmed
                 </span>
                 .
@@ -198,21 +199,20 @@ export function LandingSections({ onStartAnalysing }: LandingSectionsProps) {
         </div>
       </section>
 
-      {/* Closing CTA */}
-      <section className="relative bg-[var(--br-bg)] py-20 lg:py-28 overflow-hidden br-ambient-hero border-b border-[var(--br-border)]">
-        <div className="max-w-[960px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <span className="label-meta text-[#F45127]">
+      <section className="bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] py-16 lg:py-24 border-b border-[var(--br-dark-border)]">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
+          <span className="label-meta text-[var(--br-accent)]">
             Ready When Your Next Client Message Arrives
           </span>
-          <h2 className="font-display text-[clamp(3rem,7vw,5.8rem)] leading-[0.88] text-[var(--br-ink)]">
-            Make Every Project Start With{" "}
-            <span className="text-[#F45127]">Clarity.</span>
+          <h2 className="font-display text-[clamp(2.2rem,5vw,4.2rem)] leading-[1.06] max-w-3xl mx-auto">
+            Make every project start with{" "}
+            <span className="text-[var(--br-accent)]">clarity.</span>
           </h2>
           <div className="pt-2">
             <button
               type="button"
               onClick={onStartAnalysing}
-              className="inline-flex items-center gap-2.5 bg-[#F45127] hover:bg-[var(--br-accent-hover)] text-white font-semibold text-sm px-8 py-4 rounded-xl shadow-xl shadow-[#F45127]/25 transition-all hover:-translate-y-0.5 cursor-pointer"
+              className="inline-flex items-center gap-2.5 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] text-white font-semibold text-sm px-7 py-3.5 transition-transform hover:-translate-y-0.5 cursor-pointer"
             >
               Start Your First Analysis
               <ArrowRight className="w-4 h-4" />
@@ -221,13 +221,12 @@ export function LandingSections({ onStartAnalysing }: LandingSectionsProps) {
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-[var(--br-surface)] text-[var(--br-muted)] py-8">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <footer className="bg-[var(--br-dark-band)] text-[var(--br-dark-muted)] py-8">
+        <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
-            <BrandMark className="w-6 h-6" />
-            <span className="font-display text-xl tracking-[0.05em] text-[var(--br-ink)]">
-              BRIEFREADY
+            <BrandMark inverted className="w-6 h-6" />
+            <span className="font-display text-base font-extrabold text-[var(--br-dark-ink)]">
+              BriefReady
             </span>
           </div>
           <p className="text-xs text-center sm:text-right">

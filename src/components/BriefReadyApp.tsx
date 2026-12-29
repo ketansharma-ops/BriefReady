@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { ArrowLeft, Tag, Info } from "lucide-react";
 import { buildProjectBrief } from "@/lib/brief-builder";
 import {
   hasCompletedOnboarding,
@@ -19,6 +20,8 @@ import type {
 } from "@/lib/types";
 import { generateId } from "@/lib/utils";
 import { AnalysisProgress } from "./AnalysisProgress";
+import { BrandMark } from "./BrandMark";
+import { CategorySelectModal } from "./CategorySelectModal";
 import { ClarificationEngine } from "./ClarificationEngine";
 import { EvidenceInspector } from "./EvidenceInspector";
 import { HeroSection } from "./HeroSection";
@@ -29,6 +32,7 @@ import { OnboardingModal } from "./OnboardingModal";
 import { OutputGenerator } from "./OutputGenerator";
 import { ProjectBriefEditor } from "./ProjectBriefEditor";
 import { ResultsDashboard } from "./ResultsDashboard";
+import { ThemeToggle } from "./ThemeToggle";
 import { ToastStack, type ToastItem } from "./Toast";
 import { VaguenessSection } from "./VaguenessSection";
 import { WorkspaceSection } from "./WorkspaceSection";
@@ -40,10 +44,14 @@ type DashboardModule =
   | "brief"
   | "export";
 
+type AppView = "home" | "studio";
+
 export function BriefReadyApp() {
   const [hydrated, setHydrated] = useState(false);
   const [loaderDone, setLoaderDone] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [view, setView] = useState<AppView>("home");
 
   // API provider status
   const [apiStatus, setApiStatus] = useState<AnalysisApiStatus | null>(null);
@@ -81,7 +89,6 @@ export function BriefReadyApp() {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
 
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const progressRef = useRef<HTMLDivElement | null>(null);
   const stageTimersRef = useRef<number[]>([]);
 
   const notify = useCallback(
@@ -149,7 +156,6 @@ export function BriefReadyApp() {
     };
   }, []);
 
-  // Persist draft locally whenever key state changes (after hydration)
   useEffect(() => {
     if (!hydrated) return;
     saveDraft({
@@ -171,7 +177,6 @@ export function BriefReadyApp() {
     activityLog,
   ]);
 
-  // Clear stage timers on unmount
   useEffect(() => {
     return () => {
       stageTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -179,13 +184,16 @@ export function BriefReadyApp() {
   }, []);
 
   const scrollToWorkspace = useCallback((focusEditor = false) => {
-    const el = document.getElementById("workspace");
-    el?.scrollIntoView({ behavior: "smooth", block: "start" });
-    if (focusEditor) {
-      window.setTimeout(() => {
-        textareaRef.current?.focus();
-      }, 380);
-    }
+    setView("home");
+    window.setTimeout(() => {
+      const el = document.getElementById("workspace");
+      el?.scrollIntoView({ behavior: "smooth", block: "start" });
+      if (focusEditor) {
+        window.setTimeout(() => {
+          textareaRef.current?.focus();
+        }, 320);
+      }
+    }, 30);
   }, []);
 
   const handleCloseOnboarding = useCallback(() => {
@@ -193,6 +201,26 @@ export function BriefReadyApp() {
     setShowOnboarding(false);
     scrollToWorkspace(true);
   }, [scrollToWorkspace]);
+
+  const handleOpenCategoryModal = useCallback(() => {
+    const trimmed = requestText.trim();
+    if (!trimmed) {
+      setValidationError(
+        "Please paste a client request before continuing to analysis."
+      );
+      textareaRef.current?.focus();
+      return;
+    }
+    if (trimmed.length < 8) {
+      setValidationError(
+        "Please paste at least a short sentence (minimum 8 characters)."
+      );
+      textareaRef.current?.focus();
+      return;
+    }
+    setValidationError(null);
+    setShowCategoryModal(true);
+  }, [requestText]);
 
   const clearStageTimers = () => {
     stageTimersRef.current.forEach((id) => window.clearTimeout(id));
@@ -204,46 +232,27 @@ export function BriefReadyApp() {
       if (isAnalysing) return;
 
       const trimmed = requestText.trim();
-      if (!trimmed) {
+      if (!trimmed || trimmed.length < 8) {
         setValidationError(
-          "Please paste a client request before running the analysis."
+          "Please paste at least a short client message (minimum 8 characters)."
         );
-        textareaRef.current?.focus();
-        return;
-      }
-      if (trimmed.length < 8) {
-        setValidationError(
-          "Please paste at least a short sentence (minimum 8 characters) so requirements can be analysed."
-        );
-        textareaRef.current?.focus();
-        return;
-      }
-      if (categoryMode === "manual" && !manualCategory) {
-        setValidationError(
-          "Please choose a category in Manual mode or switch back to Auto Detect."
-        );
+        setShowCategoryModal(false);
         return;
       }
 
       const forceDemo =
         overrideDemo ?? (useDemoMode || !apiStatus?.liveAvailable);
 
+      setShowCategoryModal(false);
+      setView("studio");
       setValidationError(null);
       setAnalysisError(null);
       setAnalysisErrorCode(null);
       setIsAnalysing(true);
       setLastAttemptDemo(forceDemo);
       setStageIndex(0);
+      window.scrollTo({ top: 0, behavior: "smooth" });
 
-      // Smoothly bring progress into view
-      window.setTimeout(() => {
-        progressRef.current?.scrollIntoView({
-          behavior: "smooth",
-          block: "start",
-        });
-      }, 60);
-
-      // Advance visible stage indicators through actual pipeline wait (capped before final stage 5 until response arrives)
       clearStageTimers();
       const delays = forceDemo
         ? [120, 260, 420, 580]
@@ -302,19 +311,14 @@ export function BriefReadyApp() {
           },
         ]);
         setIsAnalysing(false);
+        window.scrollTo({ top: 0, behavior: "smooth" });
 
         notify(
           result.isDemo
-            ? "Demo preview complete. Review findings below."
-            : "Project analysis complete! All quotes verified.",
+            ? "Demo preview complete. Follow Steps 01 → 05."
+            : "Project analysis complete! Follow Steps 01 → 05.",
           result.isDemo ? "info" : "success"
         );
-
-        window.setTimeout(() => {
-          document
-            .getElementById("results-dashboard")
-            ?.scrollIntoView({ behavior: "smooth", block: "start" });
-        }, 120);
       } catch {
         clearStageTimers();
         setAnalysisError(
@@ -357,12 +361,7 @@ export function BriefReadyApp() {
         };
       });
 
-      const updatedAnalysis: AnalysisResult = {
-        ...analysis,
-        findings: updatedFindings,
-      };
-
-      setAnalysis(updatedAnalysis);
+      setAnalysis({ ...analysis, findings: updatedFindings });
       setActivityLog((prev) => [
         {
           id: generateId("ev"),
@@ -407,17 +406,21 @@ export function BriefReadyApp() {
       ...prev,
     ]);
     notify(`Project Brief v${nextVersion} regenerated.`, "success");
+    window.setTimeout(() => {
+      document
+        .getElementById("analysis-step-anchor")
+        ?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 40);
   }, [analysis, brief, notify]);
 
-  const handleNewAnalysis = useCallback(() => {
-    setAnalysis(null);
-    setBrief(null);
+  const handleBackToHome = useCallback(() => {
     setAnalysisError(null);
+    setAnalysisErrorCode(null);
     setInspectedFindingId(null);
     setClarifyFocusId(null);
-    setActiveModule("requirements");
-    scrollToWorkspace(true);
-  }, [scrollToWorkspace]);
+    setView("home");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, []);
 
   const inspectedFinding =
     analysis?.findings.find((f) => f.id === inspectedFindingId) ?? null;
@@ -432,106 +435,167 @@ export function BriefReadyApp() {
         onSkip={handleCloseOnboarding}
       />
 
-      <Navbar
-        onStartAnalysing={() => scrollToWorkspace(true)}
-        engineLabel={apiStatus?.envHint || "Checking AI engine status..."}
-        isLive={Boolean(apiStatus?.liveAvailable && !useDemoMode)}
+      <CategorySelectModal
+        open={showCategoryModal}
+        requestText={requestText}
+        categoryMode={categoryMode}
+        onChangeCategoryMode={setCategoryMode}
+        manualCategory={manualCategory}
+        onChangeManualCategory={setManualCategory}
+        useDemoMode={useDemoMode}
+        onChangeUseDemoMode={setUseDemoMode}
+        apiStatus={apiStatus}
+        onConfirm={() => runAnalysis()}
+        onClose={() => setShowCategoryModal(false)}
       />
 
-      <main className="flex-1">
-        <HeroSection
-          onAnalyseClick={() => scrollToWorkspace(true)}
-          onHowItWorksClick={() => {
-            document
-              .getElementById("how-it-works")
-              ?.scrollIntoView({ behavior: "smooth" });
-          }}
-        />
+      {view === "home" ? (
+        <>
+          <Navbar
+            onStartAnalysing={() => scrollToWorkspace(true)}
+            engineLabel={apiStatus?.envHint || "Checking AI engine status..."}
+            isLive={Boolean(apiStatus?.liveAvailable && !useDemoMode)}
+          />
 
-        <WorkspaceSection
-          requestText={requestText}
-          onChangeRequestText={(val) => {
-            setRequestText(val);
-            if (validationError) setValidationError(null);
-          }}
-          categoryMode={categoryMode}
-          onChangeCategoryMode={setCategoryMode}
-          manualCategory={manualCategory}
-          onChangeManualCategory={setManualCategory}
-          useDemoMode={useDemoMode}
-          onChangeUseDemoMode={setUseDemoMode}
-          apiStatus={apiStatus}
-          isAnalysing={isAnalysing}
-          validationError={validationError}
-          onAnalyse={() => runAnalysis()}
-          onPasteSuccess={() => notify("Pasted from clipboard.", "info")}
-          hasExistingResults={Boolean(analysis)}
-          textareaRef={textareaRef}
-        />
-
-        <div ref={progressRef} className="scroll-mt-16">
-          {(isAnalysing || analysisError) && (
-            <AnalysisProgress
-              activeStageIndex={stageIndex}
-              error={analysisError}
-              errorCode={analysisErrorCode}
-              isLiveRequest={!lastAttemptDemo}
-              onRetry={() => runAnalysis(lastAttemptDemo)}
-              onUseDemo={() => runAnalysis(true)}
-              onCancel={() => {
-                setAnalysisError(null);
-                setAnalysisErrorCode(null);
-                scrollToWorkspace(true);
+          <main className="flex-1">
+            <HeroSection
+              onAnalyseClick={() => scrollToWorkspace(true)}
+              onHowItWorksClick={() => {
+                document
+                  .getElementById("how-it-works")
+                  ?.scrollIntoView({ behavior: "smooth" });
               }}
             />
-          )}
-        </div>
 
-        {analysis && brief && !isAnalysing && (
-          <ResultsDashboard
-            analysis={analysis}
-            onInspectFinding={(f) => setInspectedFindingId(f.id)}
-            onNewAnalysis={handleNewAnalysis}
-            activeModule={activeModule}
-            onChangeModule={setActiveModule}
+            <WorkspaceSection
+              requestText={requestText}
+              onChangeRequestText={(val) => {
+                setRequestText(val);
+                if (validationError) setValidationError(null);
+              }}
+              validationError={validationError}
+              isAnalysing={isAnalysing}
+              onOpenSetup={handleOpenCategoryModal}
+              onPasteSuccess={() => notify("Pasted from clipboard.", "info")}
+              hasExistingResults={Boolean(analysis && brief)}
+              onResumeResults={() => {
+                setView("studio");
+                window.scrollTo({ top: 0, behavior: "smooth" });
+              }}
+              textareaRef={textareaRef}
+            />
+
+            <LandingSections onStartAnalysing={() => scrollToWorkspace(true)} />
+          </main>
+        </>
+      ) : (
+        /* Dedicated, distraction-free Guided Analysis Studio */
+        <div className="min-h-screen flex flex-col">
+          <header
+            className="sticky top-0 z-40 border-b border-[var(--br-border)] backdrop-blur-sm"
+            style={{ backgroundColor: "var(--br-header-bg)" }}
           >
-            {activeModule === "vagueness" && (
-              <VaguenessSection
-                analysis={analysis}
-                onNotify={notify}
-                onGoToClarify={() => setActiveModule("clarify")}
-              />
-            )}
-            {activeModule === "clarify" && (
-              <ClarificationEngine
-                analysis={analysis}
-                activityLog={activityLog}
-                focusedFindingId={clarifyFocusId}
-                onSaveClarification={handleSaveClarification}
-                onRegenerateBrief={handleRegenerateBrief}
-                onNotify={notify}
-              />
-            )}
-            {activeModule === "brief" && (
-              <ProjectBriefEditor
-                brief={brief}
-                onUpdateBrief={setBrief}
-                onRegenerate={handleRegenerateBrief}
-                onNotify={notify}
-              />
-            )}
-            {activeModule === "export" && (
-              <OutputGenerator
-                analysis={analysis}
-                brief={brief}
-                onNotify={notify}
-              />
-            )}
-          </ResultsDashboard>
-        )}
+            <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <button
+                  type="button"
+                  onClick={handleBackToHome}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--br-border-strong)] bg-[var(--br-surface)] hover:bg-[var(--br-card)] text-xs font-semibold text-[var(--br-ink)] transition-colors cursor-pointer shrink-0"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Back to Input</span>
+                </button>
+                <div className="hidden sm:flex items-center gap-2 min-w-0">
+                  <BrandMark className="w-6 h-6" />
+                  <span className="font-display text-sm font-bold text-[var(--br-ink)] truncate">
+                    {analysis && !isAnalysing
+                      ? analysis.projectTitle
+                      : "BriefReady Studio"}
+                  </span>
+                </div>
+              </div>
 
-        <LandingSections onStartAnalysing={() => scrollToWorkspace(true)} />
-      </main>
+              <div className="flex items-center gap-2.5 shrink-0">
+                {analysis && !isAnalysing && (
+                  <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--br-card)] border border-[var(--br-border)] text-xs font-medium text-[var(--br-ink-2)]">
+                    <Tag className="w-3 h-3 text-[var(--br-accent)]" />
+                    {analysis.category}
+                  </span>
+                )}
+                {analysis?.isDemo && !isAnalysing && (
+                  <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 bg-[var(--br-peach)] border border-[var(--br-peach-border)] text-xs font-semibold text-[var(--br-peach-ink)]">
+                    <Info className="w-3 h-3" />
+                    Demo
+                  </span>
+                )}
+                <ThemeToggle />
+              </div>
+            </div>
+          </header>
+
+          <main className="flex-1">
+            {isAnalysing || analysisError ? (
+              <AnalysisProgress
+                activeStageIndex={stageIndex}
+                error={analysisError}
+                errorCode={analysisErrorCode}
+                isLiveRequest={!lastAttemptDemo}
+                onRetry={() => runAnalysis(lastAttemptDemo)}
+                onUseDemo={() => runAnalysis(true)}
+                onCancel={handleBackToHome}
+              />
+            ) : analysis && brief ? (
+              <ResultsDashboard
+                analysis={analysis}
+                onInspectFinding={(f) => setInspectedFindingId(f.id)}
+                onNewAnalysis={handleBackToHome}
+                activeModule={activeModule}
+                onChangeModule={setActiveModule}
+              >
+                {activeModule === "vagueness" && (
+                  <VaguenessSection
+                    analysis={analysis}
+                    onNotify={notify}
+                    onGoToClarify={() => {
+                      setActiveModule("clarify");
+                      window.setTimeout(() => {
+                        document
+                          .getElementById("analysis-step-anchor")
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }, 40);
+                    }}
+                  />
+                )}
+                {activeModule === "clarify" && (
+                  <ClarificationEngine
+                    analysis={analysis}
+                    activityLog={activityLog}
+                    focusedFindingId={clarifyFocusId}
+                    onSaveClarification={handleSaveClarification}
+                    onRegenerateBrief={handleRegenerateBrief}
+                    onNotify={notify}
+                  />
+                )}
+                {activeModule === "brief" && (
+                  <ProjectBriefEditor
+                    brief={brief}
+                    onUpdateBrief={setBrief}
+                    onRegenerate={handleRegenerateBrief}
+                    onNotify={notify}
+                  />
+                )}
+                {activeModule === "export" && (
+                  <OutputGenerator
+                    analysis={analysis}
+                    brief={brief}
+                    onNotify={notify}
+                  />
+                )}
+              </ResultsDashboard>
+            ) : null}
+          </main>
+        </div>
+      )}
 
       <EvidenceInspector
         finding={inspectedFinding}

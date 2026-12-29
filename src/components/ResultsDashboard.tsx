@@ -147,15 +147,15 @@ export function ResultsDashboard({
   return (
     <section
       id="results-dashboard"
-      className="border-b border-[var(--br-border)] bg-[var(--br-surface)] py-12 lg:py-16 scroll-mt-16"
+      className="border-b border-[var(--br-border)] bg-[var(--br-bg)] py-12 lg:py-16 scroll-mt-16"
     >
-      <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+      <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
         {analysis.isDemo && (
-          <div className="flex items-start sm:items-center gap-3 px-4 py-3 rounded-xl bg-[var(--br-peach-bg)] border border-[var(--br-peach-border)] text-[var(--br-ink)]">
-            <Info className="w-4 h-4 text-[var(--br-peach-ink)] shrink-0 mt-0.5 sm:mt-0" />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3 px-4 py-3 bg-[var(--br-peach)] border border-[var(--br-peach-border)] text-[var(--br-ink)]">
+            <Info className="w-4 h-4 text-[var(--br-peach-ink)] shrink-0" />
             <p className="text-sm leading-snug">
               <strong className="font-semibold text-[var(--br-peach-ink)]">
-                DEMO MODE PREVIEW:
+                Demo Mode Preview:
               </strong>{" "}
               {analysis.demoNotice ||
                 "Results are generated locally for UI testing — configure GEMINI_API_KEY or OPENAI_API_KEY for live AI analysis."}
@@ -164,14 +164,14 @@ export function ResultsDashboard({
         )}
 
         {analysis.unverifiedEvidenceCount > 0 && (
-          <div className="flex items-start gap-3 px-4 py-3 rounded-xl bg-[var(--br-accent-soft)] border border-[var(--br-accent-border)] text-sm">
-            <ShieldAlert className="w-4 h-4 text-[#F45127] shrink-0 mt-0.5" />
-            <p className="text-[var(--br-ink)]">
+          <div className="flex items-start gap-3 px-4 py-3 bg-[var(--br-accent-soft)] border border-[var(--br-accent)] text-sm text-[var(--br-ink)]">
+            <ShieldAlert className="w-4 h-4 text-[var(--br-accent)] shrink-0 mt-0.5" />
+            <p>
               <strong>Evidence Guardrail:</strong>{" "}
               {analysis.unverifiedEvidenceCount} returned quote
               {analysis.unverifiedEvidenceCount === 1 ? "" : "s"} could not be
-              matched verbatim and{" "}
-              {analysis.unverifiedEvidenceCount === 1 ? "was" : "were"} NOT
+              matched verbatim against the original request and{" "}
+              {analysis.unverifiedEvidenceCount === 1 ? "was" : "were"} not
               presented as verified evidence.
             </p>
           </div>
@@ -181,22 +181,22 @@ export function ResultsDashboard({
         <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-5 pb-6 border-b border-[var(--br-border)]">
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--br-accent-soft)] border border-[var(--br-accent-border)] text-[#F45127] font-mono text-[11px] font-medium">
-                <Tag className="w-3 h-3" />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] text-xs font-medium">
+                <Tag className="w-3 h-3 text-[var(--br-accent)]" />
                 {analysis.category}
               </span>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--br-surface-elevated)] border border-[var(--br-border)] text-[var(--br-muted)] font-mono text-[11px]">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--br-card)] border border-[var(--br-border)] text-xs text-[var(--br-muted)]">
                 <Clock className="w-3 h-3" />
                 {formatTimestamp(analysis.analyzedAt)}
               </span>
-              <span className="font-mono text-[11px] text-[var(--br-muted)]">
+              <span className="text-xs text-[var(--br-muted)]">
                 {analysis.isDemo ? "Demo Rule Engine" : analysis.modelName}
               </span>
             </div>
-            <h2 className="font-display text-5xl sm:text-6xl leading-[0.9] text-[var(--br-ink)]">
+            <h2 className="font-display text-3xl sm:text-4xl leading-tight text-[var(--br-ink)]">
               Your Project Analysis
             </h2>
-            <p className="text-sm sm:text-[15px] text-[var(--br-ink-secondary)] max-w-3xl leading-relaxed">
+            <p className="text-[15px] text-[var(--br-ink-2)] max-w-3xl leading-relaxed">
               {analysis.executiveSummary}
             </p>
           </div>
@@ -204,24 +204,24 @@ export function ResultsDashboard({
           <button
             type="button"
             onClick={onNewAnalysis}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[var(--br-surface-elevated)] hover:bg-[var(--br-surface-hover)] border border-[var(--br-border-strong)] text-xs font-medium text-[var(--br-ink)] transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[var(--br-surface)] hover:bg-[var(--br-card)] border border-[var(--br-border-strong)] text-xs font-semibold text-[var(--br-ink)] transition-colors cursor-pointer shrink-0 self-start lg:self-auto"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             Start New Analysis
           </button>
         </div>
 
-        {/* Original Request Preview */}
-        <div className="rounded-xl bg-[var(--br-surface-sunken)] border border-[var(--br-border)] px-4 py-3 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
+        {/* Source Preview */}
+        <div className="bg-[var(--br-card)] border border-[var(--br-border)] px-4 py-3 flex flex-col sm:flex-row sm:items-start gap-2 sm:gap-4">
           <span className="label-meta text-[var(--br-muted)] shrink-0 pt-0.5">
             Source
           </span>
-          <p className="text-sm text-[var(--br-ink-secondary)] leading-relaxed line-clamp-2">
+          <p className="text-sm text-[var(--br-ink-2)] leading-relaxed line-clamp-2">
             &ldquo;{analysis.originalRequest}&rdquo;
           </p>
         </div>
 
-        {/* 3 Elevated Summary Metric Cards */}
+        {/* Calm Overview Summary Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <button
             type="button"
@@ -230,24 +230,22 @@ export function ResultsDashboard({
               setStatusFilter(statusFilter === "CONFIRMED" ? "ALL" : "CONFIRMED");
             }}
             className={cn(
-              "text-left p-5 rounded-2xl border transition-all hover:-translate-y-0.5 cursor-pointer bg-gradient-to-br from-[#F45127]/18 via-[var(--br-surface-elevated)] to-[var(--br-surface-elevated)]",
-              statusFilter === "CONFIRMED" && activeModule === "requirements"
-                ? "border-[#F45127] ring-1 ring-[#F45127]/40"
-                : "border-[var(--br-border)] hover:border-[#F45127]/50"
+              "text-left p-5 border border-[var(--br-border)] border-t-[3px] border-t-[var(--br-accent)] bg-[var(--br-surface)] transition-all hover:bg-[var(--br-card)]/60 cursor-pointer",
+              statusFilter === "CONFIRMED" &&
+                activeModule === "requirements" &&
+                "ring-1 ring-[var(--br-accent)]"
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="label-meta font-semibold text-[#F45127]">
-                CONFIRMED
+              <span className="label-meta text-[var(--br-accent)]">
+                Confirmed
               </span>
-              <div className="w-8 h-8 rounded-lg bg-[#F45127] text-white flex items-center justify-center">
-                <CheckCircle2 className="w-4 h-4" />
-              </div>
+              <CheckCircle2 className="w-4 h-4 text-[var(--br-accent)]" />
             </div>
-            <p className="font-display text-6xl leading-none mt-3 tabular-nums text-[var(--br-ink)]">
+            <p className="font-display text-4xl leading-none mt-2.5 tabular-nums text-[var(--br-ink)]">
               {counts.confirmed}
             </p>
-            <p className="text-xs text-[var(--br-muted)] mt-1.5">
+            <p className="text-xs text-[var(--br-muted)] mt-2">
               Explicitly stated or verified by client clarification
             </p>
           </button>
@@ -259,24 +257,22 @@ export function ResultsDashboard({
               setStatusFilter(statusFilter === "UNCLEAR" ? "ALL" : "UNCLEAR");
             }}
             className={cn(
-              "text-left p-5 rounded-2xl border transition-all hover:-translate-y-0.5 cursor-pointer bg-[var(--br-peach-bg)]",
-              statusFilter === "UNCLEAR" && activeModule === "requirements"
-                ? "border-[var(--br-peach-ink)] ring-1 ring-[var(--br-peach-ink)]/30"
-                : "border-[var(--br-peach-border)] hover:border-[var(--br-peach-ink)]/50"
+              "text-left p-5 border border-[var(--br-peach-border)] border-t-[3px] border-t-[var(--br-peach-ink)] bg-[var(--br-peach)] transition-all cursor-pointer",
+              statusFilter === "UNCLEAR" &&
+                activeModule === "requirements" &&
+                "ring-1 ring-[var(--br-peach-ink)]"
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="label-meta font-semibold text-[var(--br-peach-ink)]">
-                UNCLEAR
+              <span className="label-meta text-[var(--br-peach-ink)]">
+                Unclear
               </span>
-              <div className="w-8 h-8 rounded-lg bg-black/15 text-[var(--br-peach-ink)] flex items-center justify-center">
-                <HelpCircle className="w-4 h-4" />
-              </div>
+              <HelpCircle className="w-4 h-4 text-[var(--br-peach-ink)]" />
             </div>
-            <p className="font-display text-6xl leading-none mt-3 tabular-nums text-[var(--br-ink)]">
+            <p className="font-display text-4xl leading-none mt-2.5 tabular-nums text-[var(--br-ink)]">
               {counts.unclear}
             </p>
-            <p className="text-xs text-[var(--br-ink-secondary)] opacity-85 mt-1.5">
+            <p className="text-xs text-[var(--br-ink-2)] mt-2">
               Mentioned, but scope or measurable meaning is unsettled
             </p>
           </button>
@@ -288,44 +284,42 @@ export function ResultsDashboard({
               setStatusFilter(statusFilter === "MISSING" ? "ALL" : "MISSING");
             }}
             className={cn(
-              "text-left p-5 rounded-2xl border transition-all hover:-translate-y-0.5 cursor-pointer bg-[var(--br-surface-elevated)]",
-              statusFilter === "MISSING" && activeModule === "requirements"
-                ? "border-[var(--br-ink)] ring-1 ring-[var(--br-ink)]/25"
-                : "border-[var(--br-border)] hover:border-[var(--br-border-strong)]"
+              "text-left p-5 border border-[var(--br-border)] border-t-[3px] border-t-[var(--br-border-strong)] bg-[var(--br-card)] transition-all cursor-pointer",
+              statusFilter === "MISSING" &&
+                activeModule === "requirements" &&
+                "ring-1 ring-[var(--br-border-strong)]"
             )}
           >
             <div className="flex items-center justify-between">
-              <span className="label-meta font-semibold text-[var(--br-ink-secondary)]">
-                MISSING
+              <span className="label-meta text-[var(--br-ink)]">
+                Missing
               </span>
-              <div className="w-8 h-8 rounded-lg bg-[var(--br-surface-hover)] text-[var(--br-ink-secondary)] flex items-center justify-center">
-                <AlertTriangle className="w-4 h-4" />
-              </div>
+              <AlertTriangle className="w-4 h-4 text-[var(--br-ink-2)]" />
             </div>
-            <p className="font-display text-6xl leading-none mt-3 tabular-nums text-[var(--br-ink)]">
+            <p className="font-display text-4xl leading-none mt-2.5 tabular-nums text-[var(--br-ink)]">
               {counts.missing}
             </p>
-            <p className="text-xs text-[var(--br-muted)] mt-1.5">
+            <p className="text-xs text-[var(--br-muted)] mt-2">
               Important decisions not yet specified in the request
             </p>
           </button>
         </div>
 
-        {/* Guided 5-Step Pipeline Rail */}
+        {/* Guided 5-Step Workflow Stepper */}
         <div id="analysis-step-anchor" className="scroll-mt-20 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="label-meta text-[var(--br-ink)] font-semibold">
-              Guided Sequence · Step {currentStep.num} of 05
+            <span className="label-meta text-[var(--br-ink)]">
+              Guided Review Sequence · Step {currentStep.num} of 05
             </span>
             <span className="text-xs text-[var(--br-muted)]">
-              Follow 01 → 05 or click any step to jump directly
+              Follow 01 → 05 or click any step directly
             </span>
           </div>
 
           <div
             role="tablist"
             aria-label="Analysis steps"
-            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-2.5"
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 border border-[var(--br-border)] bg-[var(--br-surface)] divide-y sm:divide-y-0 md:divide-x divide-[var(--br-border)]"
           >
             {modules.map((mod, idx) => {
               const active = activeModule === mod.id;
@@ -341,21 +335,22 @@ export function ResultsDashboard({
                   type="button"
                   onClick={() => goToStep(mod.id, false)}
                   className={cn(
-                    "text-left px-4 py-3.5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between gap-2",
+                    "text-left px-3.5 py-3.5 transition-colors cursor-pointer relative flex flex-col justify-between gap-1.5",
                     active
-                      ? "bg-[#F45127] text-white border-[#F45127] shadow-lg shadow-[#F45127]/20"
-                      : "bg-[var(--br-surface-elevated)] text-[var(--br-ink-secondary)] border-[var(--br-border)] hover:border-[var(--br-border-strong)] hover:bg-[var(--br-surface-hover)]"
+                      ? "bg-[var(--br-dark-band)] text-[var(--br-dark-ink)]"
+                      : "bg-[var(--br-surface)] text-[var(--br-ink-2)] hover:bg-[var(--br-card)]"
                   )}
                 >
+                  {active && (
+                    <span className="absolute top-0 left-0 right-0 h-[3px] bg-[var(--br-accent)]" />
+                  )}
                   <div className="flex items-center justify-between gap-2">
                     <span
                       className={cn(
-                        "inline-flex items-center justify-center w-6 h-6 rounded-md font-mono text-[11px] font-semibold",
-                        active
-                          ? "bg-white/20 text-white"
-                          : completed
-                            ? "bg-[var(--br-accent-soft)] text-[#F45127]"
-                            : "bg-[var(--br-surface-sunken)] text-[var(--br-muted)]"
+                        "inline-flex items-center gap-1.5 text-xs font-bold tabular-nums",
+                        active || completed
+                          ? "text-[var(--br-accent)]"
+                          : "text-[var(--br-muted)]"
                       )}
                     >
                       {completed && idx < activeIndex ? (
@@ -367,10 +362,10 @@ export function ResultsDashboard({
                     {typeof mod.count === "number" && (
                       <span
                         className={cn(
-                          "px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold tabular-nums",
+                          "px-1.5 py-0.5 text-[11px] font-semibold tabular-nums",
                           active
-                            ? "bg-white/20 text-white"
-                            : "bg-[var(--br-surface-sunken)] text-[var(--br-ink-secondary)]"
+                            ? "bg-[var(--br-accent)] text-white"
+                            : "bg-[var(--br-card)] text-[var(--br-ink)]"
                         )}
                       >
                         {mod.count}
@@ -388,8 +383,10 @@ export function ResultsDashboard({
                     </p>
                     <p
                       className={cn(
-                        "text-[11px] mt-0.5 leading-snug",
-                        active ? "text-white/85" : "text-[var(--br-muted)]"
+                        "text-xs mt-0.5 leading-snug",
+                        active
+                          ? "text-[var(--br-dark-muted)]"
+                          : "text-[var(--br-muted)]"
                       )}
                     >
                       {mod.shortDesc}
@@ -400,13 +397,12 @@ export function ResultsDashboard({
             })}
           </div>
 
-          {/* Step Guidance Callout */}
-          <div className="rounded-xl bg-[var(--br-surface-elevated)] border border-[var(--br-border)] px-5 py-4 flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div className="bg-[var(--br-surface)] border border-[var(--br-border)] border-l-[3px] border-l-[var(--br-accent)] px-4 sm:px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div className="space-y-0.5">
               <p className="text-sm font-semibold text-[var(--br-ink)]">
                 Step {currentStep.num}: {currentStep.guideTitle}
               </p>
-              <p className="text-xs sm:text-sm text-[var(--br-muted)] leading-relaxed">
+              <p className="text-xs sm:text-sm text-[var(--br-ink-2)] leading-relaxed">
                 {currentStep.guideBody}
               </p>
             </div>
@@ -414,7 +410,7 @@ export function ResultsDashboard({
               <button
                 type="button"
                 onClick={() => goToStep(nextStep.id)}
-                className="inline-flex items-center justify-center gap-2 bg-[#F45127] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors cursor-pointer shrink-0 self-start md:self-center"
+                className="inline-flex items-center justify-center gap-2 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold px-4 py-2.5 transition-colors cursor-pointer shrink-0 self-start md:self-center"
               >
                 {currentStep.nextLabel}
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -423,7 +419,7 @@ export function ResultsDashboard({
           </div>
         </div>
 
-        {/* Step Content */}
+        {/* Requirements Tab */}
         {activeModule === "requirements" ? (
           <div
             role="tabpanel"
@@ -431,7 +427,6 @@ export function ResultsDashboard({
             aria-labelledby="tab-requirements"
             className="space-y-6 animate-br-fade-up"
           >
-            {/* Filter Pills */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {(
@@ -447,10 +442,10 @@ export function ResultsDashboard({
                     type="button"
                     onClick={() => setStatusFilter(pill.id)}
                     className={cn(
-                      "px-3.5 py-1.5 rounded-full text-xs font-medium border transition-colors cursor-pointer",
+                      "px-3.5 py-1.5 text-xs font-semibold border transition-colors cursor-pointer",
                       statusFilter === pill.id
-                        ? "bg-[var(--br-ink)] text-[var(--br-bg)] border-[var(--br-ink)]"
-                        : "bg-[var(--br-surface-elevated)] text-[var(--br-ink-secondary)] border-[var(--br-border)] hover:border-[var(--br-border-strong)]"
+                        ? "bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] border-[var(--br-dark-band)]"
+                        : "bg-[var(--br-surface)] text-[var(--br-ink-2)] border-[var(--br-border)] hover:border-[var(--br-border-strong)] hover:text-[var(--br-ink)]"
                     )}
                   >
                     {pill.label}
@@ -458,11 +453,10 @@ export function ResultsDashboard({
                 ))}
               </div>
               <span className="text-xs text-[var(--br-muted)]">
-                Click any card to inspect exact evidence
+                Click any card to open Evidence Inspector
               </span>
             </div>
 
-            {/* Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {filteredFindings.map((finding) => (
                 <article
@@ -478,60 +472,61 @@ export function ResultsDashboard({
                   role="button"
                   aria-label={`Inspect evidence for ${finding.title}`}
                   className={cn(
-                    "group flex flex-col justify-between p-5 rounded-2xl border border-[var(--br-border)] hover:border-[#F45127]/45 bg-[var(--br-surface-elevated)] transition-all hover:-translate-y-0.5 cursor-pointer br-focus",
+                    "group flex flex-col justify-between p-5 border border-[var(--br-border)] hover:border-[var(--br-border-strong)] bg-[var(--br-surface)] transition-all cursor-pointer br-focus",
                     finding.status === "CONFIRMED" &&
-                      "border-l-[3px] border-l-[#F45127]",
+                      "border-l-[3px] border-l-[var(--br-accent)]",
                     finding.status === "UNCLEAR" &&
-                      "border-l-[3px] border-l-[var(--br-peach-ink)]"
+                      "border-l-[3px] border-l-[var(--br-peach-ink)] bg-[var(--br-peach)]/45",
+                    finding.status === "MISSING" && "bg-[var(--br-card)]/65"
                   )}
                 >
                   <div className="space-y-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span
                         className={cn(
-                          "inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full font-mono text-[10px] font-semibold",
+                          "inline-flex items-center px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-[0.05em]",
                           finding.status === "CONFIRMED" &&
-                            "bg-[var(--br-accent-soft)] text-[#F45127]",
+                            "bg-[var(--br-accent-soft)] text-[var(--br-accent)]",
                           finding.status === "UNCLEAR" &&
-                            "bg-[var(--br-peach-bg)] text-[var(--br-peach-ink)]",
+                            "bg-[var(--br-peach)] text-[var(--br-peach-ink)] border border-[var(--br-peach-border)]",
                           finding.status === "MISSING" &&
-                            "bg-[var(--br-surface-hover)] text-[var(--br-ink-secondary)]"
+                            "bg-[var(--br-missing-badge-bg)] text-[var(--br-missing-badge-ink)]"
                         )}
                       >
                         {finding.status}
                       </span>
                       <div className="flex items-center gap-2">
-                        <span className="text-[11px] text-[var(--br-muted)]">
+                        <span className="text-xs text-[var(--br-muted)]">
                           {finding.requirementType}
                         </span>
-                        <span className="px-2 py-0.5 rounded-md bg-[var(--br-surface-sunken)] border border-[var(--br-border)] font-mono text-[10px] text-[var(--br-ink-secondary)]">
+                        <span className="text-[11px] font-semibold px-2 py-0.5 bg-[var(--br-card)] border border-[var(--br-border)] text-[var(--br-ink-2)]">
                           {finding.priority}
                         </span>
                       </div>
                     </div>
 
                     <div>
-                      <h3 className="font-semibold text-[16px] text-[var(--br-ink)] leading-snug group-hover:text-[#F45127] transition-colors">
+                      <h3 className="font-semibold text-[16px] text-[var(--br-ink)] leading-snug group-hover:text-[var(--br-accent)] transition-colors">
                         {finding.title}
                       </h3>
-                      <p className="text-sm text-[var(--br-ink-secondary)] mt-1.5 leading-relaxed">
+                      <p className="text-sm text-[var(--br-ink-2)] mt-1.5 leading-relaxed">
                         {finding.explanation}
                       </p>
                     </div>
 
-                    <div className="rounded-xl p-3 bg-[var(--br-surface-sunken)] border border-[var(--br-border)]">
+                    <div className="p-3 bg-[var(--br-bg)] border-l-2 border-[var(--br-border-strong)] text-sm">
                       <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="font-mono text-[10px] uppercase tracking-[0.06em] text-[var(--br-muted)]">
+                        <span className="text-[11px] font-medium text-[var(--br-muted)]">
                           Evidence · {finding.sourceType}
                         </span>
                         {finding.evidenceVerification === "verified" && (
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[#F45127]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--br-accent)]">
                             <ShieldCheck className="w-3 h-3" />
                             Verified
                           </span>
                         )}
                         {finding.evidenceVerification === "unverified" && (
-                          <span className="inline-flex items-center gap-1 font-mono text-[10px] text-[var(--br-peach-ink)]">
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--br-peach-ink)]">
                             <ShieldAlert className="w-3 h-3" />
                             Unverified
                           </span>
@@ -543,7 +538,7 @@ export function ResultsDashboard({
                         </p>
                       ) : finding.evidenceVerification === "verified" &&
                         finding.verifiedQuote ? (
-                        <p className="text-xs font-medium text-[var(--br-ink)] leading-relaxed">
+                        <p className="text-[13px] font-medium text-[var(--br-ink)] leading-relaxed">
                           &ldquo;{finding.verifiedQuote}&rdquo;
                         </p>
                       ) : (
@@ -559,13 +554,13 @@ export function ResultsDashboard({
                       {finding.impactAreas.slice(0, 3).map((area) => (
                         <span
                           key={area}
-                          className="font-mono text-[10px] text-[var(--br-muted)]"
+                          className="text-[11px] text-[var(--br-muted)]"
                         >
                           #{area}
                         </span>
                       ))}
                     </div>
-                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--br-ink-secondary)] group-hover:text-[#F45127] transition-colors">
+                    <span className="inline-flex items-center gap-1 text-xs font-medium text-[var(--br-ink-2)] group-hover:text-[var(--br-accent)] transition-colors">
                       <Eye className="w-3.5 h-3.5" />
                       Inspect
                     </span>
@@ -575,10 +570,10 @@ export function ResultsDashboard({
             </div>
 
             {analysis.assumptionsAvoided.length > 0 && (
-              <div className="rounded-2xl border border-[var(--br-border)] bg-[var(--br-surface-elevated)] p-5">
+              <div className="border border-[var(--br-dark-border)] bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] p-5">
                 <div className="flex items-center gap-2 mb-3">
-                  <ShieldCheck className="w-4 h-4 text-[#F45127]" />
-                  <span className="label-meta text-[#F45127]">
+                  <ShieldCheck className="w-4 h-4 text-[var(--br-accent)]" />
+                  <span className="label-meta text-[var(--br-accent)]">
                     Assumptions Intentionally Avoided
                   </span>
                 </div>
@@ -586,11 +581,9 @@ export function ResultsDashboard({
                   {analysis.assumptionsAvoided.map((note, idx) => (
                     <li
                       key={idx}
-                      className="text-sm text-[var(--br-ink-secondary)] flex items-start gap-2 leading-snug"
+                      className="text-sm text-[var(--br-dark-muted)] flex items-start gap-2 leading-snug"
                     >
-                      <span className="text-[#F45127] font-mono text-xs mt-0.5">
-                        —
-                      </span>
+                      <span className="text-[var(--br-accent)] text-xs mt-0.5">—</span>
                       <span>{note}</span>
                     </li>
                   ))}
@@ -609,14 +602,14 @@ export function ResultsDashboard({
           </div>
         )}
 
-        {/* Bottom Stepper Bar */}
+        {/* Bottom Step-by-Step Navigation Bar */}
         <div className="pt-6 border-t border-[var(--br-border)] flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-4">
           <div>
             {prevStep ? (
               <button
                 type="button"
                 onClick={() => goToStep(prevStep.id)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[var(--br-surface-elevated)] hover:bg-[var(--br-surface-hover)] text-[var(--br-ink)] border border-[var(--br-border-strong)] text-xs font-semibold transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 bg-[var(--br-surface)] hover:bg-[var(--br-card)] text-[var(--br-ink)] border border-[var(--br-border-strong)] text-xs font-semibold transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 Back: {prevStep.num} {prevStep.label}
@@ -628,7 +621,7 @@ export function ResultsDashboard({
             )}
           </div>
 
-          <div className="flex items-center justify-center gap-1.5">
+          <div className="flex items-center justify-center gap-2">
             {modules.map((m, i) => (
               <button
                 key={m.id}
@@ -636,12 +629,12 @@ export function ResultsDashboard({
                 aria-label={`Go to step ${m.num}: ${m.label}`}
                 onClick={() => goToStep(m.id)}
                 className={cn(
-                  "h-1.5 rounded-full transition-all cursor-pointer",
+                  "h-1.5 transition-all cursor-pointer",
                   i === activeIndex
-                    ? "w-8 bg-[#F45127]"
+                    ? "w-8 bg-[var(--br-accent)]"
                     : i < activeIndex
-                      ? "w-3 bg-[var(--br-ink-secondary)]"
-                      : "w-3 bg-[var(--br-border-strong)] hover:bg-[var(--br-muted)]"
+                      ? "w-3 bg-[var(--br-ink-2)]"
+                      : "w-3 bg-[var(--br-border)] hover:bg-[var(--br-muted)]"
                 )}
               />
             ))}
@@ -652,7 +645,7 @@ export function ResultsDashboard({
               <button
                 type="button"
                 onClick={() => goToStep(nextStep.id)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#F45127] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold shadow-lg shadow-[#F45127]/20 transition-all hover:-translate-y-0.5 cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
               >
                 {currentStep.nextLabel}
                 <ArrowRight className="w-4 h-4" />
@@ -661,7 +654,7 @@ export function ResultsDashboard({
               <button
                 type="button"
                 onClick={onNewAnalysis}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[var(--br-ink)] text-[var(--br-bg)] hover:opacity-90 text-xs font-semibold transition-opacity cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-[var(--br-dark-band)] hover:bg-[var(--br-accent)] text-[var(--br-dark-ink)] text-xs font-semibold transition-colors cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 Finish &amp; Start New Analysis

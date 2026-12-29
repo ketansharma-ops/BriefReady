@@ -26,22 +26,22 @@ export function InitialLoader({
   return (
     <div
       aria-hidden={ready}
-      className={`fixed inset-0 z-[100] bg-[#0F0F0E] text-[#F3F1EC] flex flex-col items-center justify-center transition-opacity duration-300 ${
+      className={`fixed inset-0 z-[100] bg-[#141413] text-[#F1EFEA] flex flex-col items-center justify-center transition-opacity duration-300 ${
         ready ? "opacity-0 pointer-events-none" : "opacity-100"
       }`}
     >
       <div className="flex flex-col items-center gap-5 px-6">
         <div className="flex items-center gap-3">
-          <BrandMark className="w-10 h-10" />
-          <span className="font-display text-4xl tracking-[0.06em] leading-none">
-            BRIEFREADY
+          <BrandMark inverted className="w-9 h-9" />
+          <span className="font-display text-2xl font-extrabold tracking-[-0.02em] leading-none">
+            BriefReady
           </span>
         </div>
-        <div className="w-48 h-[2px] rounded-full bg-white/10 overflow-hidden relative">
-          <div className="h-full w-1/3 rounded-full bg-[#F45127] animate-br-loader-bar" />
+        <div className="w-48 h-[2px] bg-[#2C2A27] overflow-hidden relative">
+          <div className="h-full w-1/3 bg-[#E3522B] animate-br-loader-bar" />
         </div>
-        <p className="label-meta text-[#8C867E]">
-          Evidence-First Requirement Intelligence
+        <p className="text-xs font-medium text-[#928C83]">
+          Evidence-first requirement intelligence
         </p>
       </div>
     </div>

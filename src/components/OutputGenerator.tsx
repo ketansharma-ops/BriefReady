@@ -130,10 +130,10 @@ export function OutputGenerator({
   return (
     <div className="space-y-6">
       <div>
-        <span className="label-meta text-[#F45127]">
+        <span className="label-meta text-[var(--br-accent)]">
           Multi-Format Output Generator
         </span>
-        <h3 className="font-display text-4xl sm:text-5xl leading-[0.9] text-[var(--br-ink)] mt-1">
+        <h3 className="font-display text-2xl sm:text-3xl leading-tight text-[var(--br-ink)] mt-1">
           One Source. Four Ready Formats.
         </h3>
         <p className="text-sm text-[var(--br-muted)] mt-1.5">
@@ -143,7 +143,6 @@ export function OutputGenerator({
         </p>
       </div>
 
-      {/* 4 Format Selector Cards */}
       <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {FORMAT_META.map((fmt) => {
           const Icon = fmt.icon;
@@ -154,23 +153,23 @@ export function OutputGenerator({
               type="button"
               onClick={() => setActiveFormat(fmt.id)}
               className={cn(
-                "text-left p-4 rounded-2xl border transition-all cursor-pointer",
+                "text-left p-4 border transition-all cursor-pointer",
                 active
-                  ? "bg-[#F45127] text-white border-[#F45127] shadow-lg shadow-[#F45127]/20"
-                  : "bg-[var(--br-surface-elevated)] text-[var(--br-ink)] border-[var(--br-border)] hover:border-[var(--br-border-strong)]"
+                  ? "bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] border-[var(--br-dark-band)] border-t-[3px] border-t-[var(--br-accent)]"
+                  : "bg-[var(--br-surface)] text-[var(--br-ink)] border-[var(--br-border)] hover:border-[var(--br-border-strong)]"
               )}
             >
               <Icon
                 className={cn(
                   "w-5 h-5 mb-2.5",
-                  active ? "text-white" : "text-[#F45127]"
+                  active ? "text-[var(--br-accent)]" : "text-[var(--br-ink-2)]"
                 )}
               />
               <p className="font-semibold text-sm leading-tight">{fmt.label}</p>
               <p
                 className={cn(
                   "text-xs mt-1",
-                  active ? "text-white/85" : "text-[var(--br-muted)]"
+                  active ? "text-[var(--br-dark-muted)]" : "text-[var(--br-muted)]"
                 )}
               >
                 {fmt.subtitle}
@@ -181,57 +180,60 @@ export function OutputGenerator({
       </div>
 
       {activeFormat === "pdf" ? (
-        <div className="rounded-2xl border border-[var(--br-border)] bg-[var(--br-surface-elevated)] p-6 sm:p-8">
+        <div className="border border-[var(--br-border)] bg-[var(--br-surface)] p-5 sm:p-8">
           <div className="grid lg:grid-cols-12 gap-8 items-start">
-            {/* Editorial PDF Sheet Preview */}
-            <div className="lg:col-span-7 rounded-xl border border-[var(--br-border-strong)] bg-white text-[#171717] shadow-2xl overflow-hidden">
-              <div className="bg-[#151515] text-[#F3F1EC] p-5 border-b-4 border-[#F45127]">
-                <span className="font-mono text-[10px] uppercase tracking-[0.12em] text-[#F45127]">
+            <div className="lg:col-span-7 border border-[var(--br-border-strong)] bg-white text-[#1F1E1C] shadow-md overflow-hidden font-sans">
+              <div className="bg-[#1B1A18] text-[#F1EFEA] p-5 border-b-4 border-[#E3522B]">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#E3522B]">
                   BriefReady · Project Brief PDF Preview
                 </span>
-                <h4 className="font-display text-3xl leading-none mt-2">
+                <h4 className="font-display text-2xl leading-tight mt-2 text-white">
                   {brief.projectTitle}
                 </h4>
-                <p className="text-xs text-[#B5B0A8] mt-2 font-mono">
+                <p className="text-xs text-[#A9A39A] mt-1.5">
                   {brief.category} · Version {brief.version}
                 </p>
               </div>
               <div className="p-5 space-y-4">
                 <div className="grid grid-cols-3 gap-2">
-                  <div className="bg-[#F45127] text-white p-2.5 rounded-lg">
-                    <span className="font-mono text-[9px] uppercase">Confirmed</span>
-                    <p className="font-display text-3xl leading-none mt-0.5">
+                  <div className="bg-[#E3522B] text-white p-2.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.06em]">
+                      Confirmed
+                    </span>
+                    <p className="font-display text-2xl leading-none mt-1">
                       {analysis.findings.filter((f) => f.status === "CONFIRMED").length}
                     </p>
                   </div>
-                  <div className="bg-[#F8D9CC] text-[#171717] p-2.5 rounded-lg">
-                    <span className="font-mono text-[9px] uppercase">Unclear</span>
-                    <p className="font-display text-3xl leading-none mt-0.5">
+                  <div className="bg-[#F7E2D8] text-[#1F1E1C] p-2.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.06em]">
+                      Unclear
+                    </span>
+                    <p className="font-display text-2xl leading-none mt-1">
                       {analysis.findings.filter((f) => f.status === "UNCLEAR").length}
                     </p>
                   </div>
-                  <div className="bg-[#151515] text-[#F3F1EC] p-2.5 rounded-lg">
-                    <span className="font-mono text-[9px] uppercase text-[#F45127]">
+                  <div className="bg-[#1B1A18] text-[#F1EFEA] p-2.5">
+                    <span className="text-[10px] font-semibold uppercase tracking-[0.06em] text-[#E3522B]">
                       Missing
                     </span>
-                    <p className="font-display text-3xl leading-none mt-0.5">
+                    <p className="font-display text-2xl leading-none mt-1">
                       {analysis.findings.filter((f) => f.status === "MISSING").length}
                     </p>
                   </div>
                 </div>
 
-                <div className="space-y-2.5 text-xs text-[#403D39]">
+                <div className="space-y-2.5 text-xs text-[#4E4A45]">
                   {brief.sections.slice(0, 5).map((s) => (
-                    <div key={s.id} className="border-t border-[#E8E6E1] pt-2">
-                      <p className="font-mono font-semibold text-[#171717]">
-                        {s.number}. {s.title.toUpperCase()}
+                    <div key={s.id} className="border-t border-[#E5E1D8] pt-2">
+                      <p className="font-semibold text-[#1F1E1C]">
+                        {s.number}. {s.title}
                       </p>
-                      <p className="text-[#57534E] line-clamp-1 mt-0.5">
+                      <p className="text-[#767169] line-clamp-1 mt-0.5">
                         {s.items.find((i) => !i.removed)?.text || "To be confirmed."}
                       </p>
                     </div>
                   ))}
-                  <p className="font-mono text-[10px] text-[#77736E] pt-1">
+                  <p className="text-[11px] text-[#767169] pt-1">
                     + {Math.max(0, brief.sections.length - 5)} more structured sections included in full PDF
                   </p>
                 </div>
@@ -240,16 +242,16 @@ export function OutputGenerator({
 
             <div className="lg:col-span-5 space-y-5">
               <div>
-                <h4 className="font-display text-3xl leading-none text-[var(--br-ink)]">
+                <h4 className="font-display text-2xl leading-tight text-[var(--br-ink)]">
                   Download Formatted PDF
                 </h4>
-                <p className="text-sm text-[var(--br-ink-secondary)] mt-2 leading-relaxed">
+                <p className="text-sm text-[var(--br-ink-2)] mt-2 leading-relaxed">
                   Generated locally in your browser using BriefReady&apos;s
                   editorial layout. Your client text never leaves your device for
                   PDF rendering.
                 </p>
               </div>
-              <ul className="space-y-2 text-sm text-[var(--br-ink-secondary)]">
+              <ul className="space-y-2 text-sm text-[var(--br-ink-2)]">
                 <li>• Project overview &amp; status breakdown</li>
                 <li>• Confirmed scope with verified quotes</li>
                 <li>• Functional, technical &amp; deliverable sections</li>
@@ -260,7 +262,7 @@ export function OutputGenerator({
                 type="button"
                 disabled={exportingPdf}
                 onClick={handleDownloadPdf}
-                className="w-full inline-flex items-center justify-center gap-2.5 bg-[#F45127] hover:bg-[var(--br-accent-hover)] disabled:opacity-50 text-white font-semibold text-sm px-6 py-4 rounded-xl shadow-lg shadow-[#F45127]/25 cursor-pointer transition-all"
+                className="w-full inline-flex items-center justify-center gap-2 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] disabled:opacity-50 text-white font-semibold text-sm px-6 py-4 cursor-pointer transition-colors"
               >
                 <FileDown className="w-5 h-5" />
                 {exportingPdf ? "Generating PDF..." : "Download PDF Brief"}
@@ -269,9 +271,9 @@ export function OutputGenerator({
           </div>
         </div>
       ) : (
-        <div className="rounded-2xl border border-[var(--br-border)] bg-[var(--br-surface-elevated)] overflow-hidden">
-          <div className="bg-[var(--br-surface-sunken)] border-b border-[var(--br-border)] px-5 py-3 flex flex-wrap items-center justify-between gap-3">
-            <span className="label-meta text-[#F45127]">
+        <div className="border border-[var(--br-border)] bg-[var(--br-surface)] overflow-hidden">
+          <div className="bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--br-accent)]">
               Editable Preview ·{" "}
               {FORMAT_META.find((m) => m.id === activeFormat)?.label}
             </span>
@@ -287,7 +289,7 @@ export function OutputGenerator({
                       return { key: versionKey, values: next };
                     })
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[var(--br-border)] hover:border-[var(--br-border-strong)] text-xs font-medium text-[var(--br-ink-secondary)] cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 border border-[var(--br-dark-border)] hover:border-[var(--br-accent)] text-xs font-medium text-[var(--br-dark-ink)] cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
                   Reset
@@ -296,7 +298,7 @@ export function OutputGenerator({
               <button
                 type="button"
                 onClick={handleDownloadText}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[var(--br-border-strong)] hover:bg-[var(--br-surface-hover)] text-xs font-medium text-[var(--br-ink)] cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-[var(--br-dark-border)] hover:border-[var(--br-accent)] text-xs font-medium text-[var(--br-dark-ink)] cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 Download {activeFormat === "handoff" ? ".md" : ".txt"}
@@ -304,7 +306,7 @@ export function OutputGenerator({
               <button
                 type="button"
                 onClick={handleCopy}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#F45127] hover:bg-[var(--br-accent-hover)] text-xs text-white font-semibold cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] text-xs text-white font-semibold cursor-pointer"
               >
                 <Copy className="w-3.5 h-3.5" />
                 Copy
@@ -325,7 +327,7 @@ export function OutputGenerator({
             }
             rows={14}
             aria-label={`${FORMAT_META.find((m) => m.id === activeFormat)?.label} editable output`}
-            className="w-full p-5 sm:p-6 bg-transparent text-[var(--br-ink)] font-mono text-xs sm:text-[13px] leading-relaxed focus:outline-none focus:ring-1 focus:ring-[#F45127] focus:ring-inset resize-y"
+            className="w-full p-5 sm:p-7 bg-[var(--br-surface)] text-[var(--br-ink)] font-sans text-[14.5px] sm:text-[15px] leading-[1.72] focus:outline-none focus:ring-1 focus:ring-[var(--br-accent)] focus:ring-inset resize-y"
           />
         </div>
       )}

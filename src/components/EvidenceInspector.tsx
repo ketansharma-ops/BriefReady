@@ -48,21 +48,21 @@ export function EvidenceInspector({
       role="dialog"
       aria-modal="true"
       aria-labelledby="evidence-inspector-title"
-      className="fixed inset-0 z-[75] flex justify-end bg-black/65 backdrop-blur-sm"
+      className="fixed inset-0 z-[75] flex justify-end bg-black/55 backdrop-blur-[2px]"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-xl h-full bg-[var(--br-surface)] border-l border-[var(--br-border-strong)] flex flex-col animate-br-slide-in shadow-2xl"
+        className="w-full max-w-xl h-full bg-[var(--br-bg)] border-l border-[var(--br-border-strong)] flex flex-col animate-br-slide-in shadow-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="px-6 py-5 flex items-start justify-between gap-4 border-b border-[var(--br-border)] bg-[var(--br-surface-elevated)]">
-          <div className="space-y-1">
-            <span className="label-meta text-[#F45127]">
+        <div className="bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] px-6 py-5 flex items-start justify-between gap-4 border-b-2 border-[var(--br-accent)]">
+          <div className="space-y-1.5">
+            <span className="label-meta text-[var(--br-accent)]">
               Evidence Inspector · {finding.requirementType}
             </span>
             <h3
               id="evidence-inspector-title"
-              className="font-display text-3xl sm:text-4xl leading-[0.95] text-[var(--br-ink)]"
+              className="font-display text-2xl sm:text-3xl leading-tight text-white"
             >
               {finding.title}
             </h3>
@@ -71,7 +71,7 @@ export function EvidenceInspector({
             type="button"
             onClick={onClose}
             aria-label="Close evidence inspector"
-            className="w-9 h-9 rounded-lg inline-flex items-center justify-center text-[var(--br-muted)] hover:text-[var(--br-ink)] hover:bg-[var(--br-surface-hover)] border border-[var(--br-border)] transition-colors cursor-pointer"
+            className="p-1.5 text-[var(--br-dark-muted)] hover:text-white border border-[var(--br-dark-border)] hover:border-[var(--br-accent)] transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -81,13 +81,13 @@ export function EvidenceInspector({
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cn(
-                "inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-semibold",
+                "inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold uppercase tracking-[0.04em]",
                 finding.status === "CONFIRMED" &&
-                  "bg-[var(--br-accent-soft)] text-[#F45127] border border-[var(--br-accent-border)]",
+                  "bg-[var(--br-accent)] text-white",
                 finding.status === "UNCLEAR" &&
-                  "bg-[var(--br-peach-bg)] text-[var(--br-peach-ink)] border border-[var(--br-peach-border)]",
+                  "bg-[var(--br-peach)] text-[var(--br-peach-ink)] border border-[var(--br-peach-border)]",
                 finding.status === "MISSING" &&
-                  "bg-[var(--br-surface-hover)] text-[var(--br-ink-secondary)] border border-[var(--br-border)]"
+                  "bg-[var(--br-missing-badge-bg)] text-[var(--br-missing-badge-ink)]"
               )}
             >
               {finding.status === "CONFIRMED" && (
@@ -101,11 +101,11 @@ export function EvidenceInspector({
               )}
               {finding.status}
             </span>
-            <span className="px-2.5 py-1 rounded-full border border-[var(--br-border)] bg-[var(--br-surface-elevated)] font-mono text-[11px] text-[var(--br-ink-secondary)]">
+            <span className="px-2.5 py-1 text-xs font-medium border border-[var(--br-border)] bg-[var(--br-surface)] text-[var(--br-ink)]">
               Priority: {finding.priority}
             </span>
-            <span className="px-2.5 py-1 rounded-full border border-[var(--br-border)] bg-[var(--br-surface-elevated)] font-mono text-[11px] text-[var(--br-muted)]">
-              {finding.sourceType}
+            <span className="px-2.5 py-1 text-xs font-medium border border-[var(--br-border)] bg-[var(--br-card)] text-[var(--br-ink-2)]">
+              Source: {finding.sourceType}
             </span>
           </div>
 
@@ -116,25 +116,25 @@ export function EvidenceInspector({
             </p>
           </div>
 
-          <div className="rounded-xl border border-[var(--br-border)] bg-[var(--br-surface-elevated)] p-4 space-y-2.5">
+          <div className="border border-[var(--br-border)] bg-[var(--br-surface)] p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="label-meta text-[var(--br-ink-secondary)]">
+              <span className="label-meta text-[var(--br-ink)]">
                 Evidence Verification
               </span>
               {finding.evidenceVerification === "verified" && (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#F45127] font-semibold">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--br-accent)]">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Exact Match Verified
                 </span>
               )}
               {finding.evidenceVerification === "unverified" && (
-                <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[var(--br-peach-ink)] font-semibold">
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--br-peach-ink)]">
                   <ShieldAlert className="w-3.5 h-3.5" />
                   Unverified
                 </span>
               )}
               {finding.evidenceVerification === "not_applicable" && (
-                <span className="font-mono text-[11px] text-[var(--br-muted)]">
+                <span className="text-xs text-[var(--br-muted)]">
                   No Source Reference
                 </span>
               )}
@@ -142,11 +142,11 @@ export function EvidenceInspector({
 
             {finding.evidenceVerification === "verified" &&
             finding.verifiedQuote ? (
-              <blockquote className="rounded-lg border-l-3 border-[#F45127] pl-3.5 py-2 pr-3 text-sm font-medium text-[var(--br-ink)] bg-[var(--br-surface-sunken)]">
+              <blockquote className="border-l-[3px] border-[var(--br-accent)] pl-3.5 py-1.5 text-[15px] font-medium text-[var(--br-ink)] bg-[var(--br-bg)]">
                 &ldquo;{finding.verifiedQuote}&rdquo;
               </blockquote>
             ) : finding.evidenceVerification === "unverified" ? (
-              <p className="text-sm text-[var(--br-peach-ink)] bg-[var(--br-peach-bg)] p-3 rounded-lg leading-relaxed">
+              <p className="text-sm text-[var(--br-peach-ink)] bg-[var(--br-peach)] p-3 leading-relaxed">
                 The proposed quote could not be matched verbatim against the
                 original request. Under BriefReady&apos;s evidence rule, it is{" "}
                 <strong>not</strong> displayed as verified evidence.
@@ -159,16 +159,16 @@ export function EvidenceInspector({
           </div>
 
           {finding.clarificationAnswer && (
-            <div className="rounded-xl border border-[var(--br-peach-border)] bg-[var(--br-peach-bg)] p-4 space-y-1.5">
-              <span className="label-meta text-[var(--br-peach-ink)] font-semibold">
+            <div className="border border-[var(--br-peach-border)] bg-[var(--br-peach)] p-4 space-y-2">
+              <span className="label-meta text-[var(--br-peach-ink)]">
                 Recorded Client Clarification
               </span>
-              <p className="text-sm text-[var(--br-ink)] leading-relaxed">
+              <p className="text-[15px] text-[var(--br-ink)] leading-relaxed">
                 &ldquo;{finding.clarificationAnswer}&rdquo;
               </p>
               {finding.originalStatus !== finding.status && (
-                <p className="font-mono text-[11px] text-[var(--br-peach-ink)]">
-                  Updated: {finding.originalStatus} → {finding.status}
+                <p className="text-xs font-medium text-[var(--br-peach-ink)]">
+                  Status updated: {finding.originalStatus} → {finding.status}
                 </p>
               )}
             </div>
@@ -178,7 +178,7 @@ export function EvidenceInspector({
             <span className="label-meta text-[var(--br-muted)]">
               Why this classification was assigned
             </span>
-            <p className="text-sm text-[var(--br-ink-secondary)] leading-relaxed bg-[var(--br-surface-sunken)] p-3.5 rounded-xl border border-[var(--br-border)]">
+            <p className="text-sm text-[var(--br-ink-2)] leading-relaxed bg-[var(--br-card)] p-3.5 border border-[var(--br-border)]">
               {finding.whyClassified}
             </p>
           </div>
@@ -187,7 +187,7 @@ export function EvidenceInspector({
             <span className="label-meta text-[var(--br-muted)]">
               Source Context (Original Client Message)
             </span>
-            <div className="rounded-xl bg-[var(--br-surface-sunken)] border border-[var(--br-border)] p-4 text-sm leading-relaxed text-[var(--br-ink-secondary)] whitespace-pre-wrap">
+            <div className="bg-[var(--br-surface)] border border-[var(--br-border)] p-4 text-sm leading-relaxed text-[var(--br-ink-2)] whitespace-pre-wrap">
               {segments.map((seg, i) =>
                 seg.highlighted ? (
                   <mark
@@ -215,7 +215,7 @@ export function EvidenceInspector({
               {finding.impactAreas.map((area) => (
                 <span
                   key={area}
-                  className="px-2.5 py-0.5 rounded-full bg-[var(--br-surface-elevated)] border border-[var(--br-border)] font-mono text-[11px] text-[var(--br-ink-secondary)]"
+                  className="px-2.5 py-0.5 bg-[var(--br-card)] border border-[var(--br-border)] text-xs font-medium text-[var(--br-ink)]"
                 >
                   {area}
                 </span>
@@ -224,8 +224,8 @@ export function EvidenceInspector({
           )}
 
           {finding.suggestedQuestion && finding.status !== "CONFIRMED" && (
-            <div className="border-t border-[var(--br-border)] pt-5 space-y-3">
-              <span className="label-meta text-[#F45127] font-semibold">
+            <div className="border-t border-[var(--br-border)] pt-5 space-y-2.5">
+              <span className="label-meta text-[var(--br-accent)]">
                 Suggested Client Question
               </span>
               <p className="text-[15px] font-medium text-[var(--br-ink)]">
@@ -237,7 +237,7 @@ export function EvidenceInspector({
                   onClose();
                   onJumpToClarify(finding.id);
                 }}
-                className="inline-flex items-center gap-2 bg-[#F45127] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold px-4 py-2.5 rounded-lg transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold px-4 py-2.5 transition-colors cursor-pointer"
               >
                 <MessageSquare className="w-3.5 h-3.5" />
                 Record Client Answer
