@@ -1,26 +1,245 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+:root,
+html.dark {
+  color-scheme: dark;
+  --br-bg: #0F0F0E;
+  --br-surface: #151515;
+  --br-surface-elevated: #1C1B19;
+  --br-surface-sunken: #0B0B0A;
+  --br-surface-hover: #24221F;
+  --br-border: rgba(243, 241, 236, 0.09);
+  --br-border-strong: rgba(243, 241, 236, 0.18);
+  --br-ink: #F3F1EC;
+  --br-ink-secondary: #C9C4BC;
+  --br-muted: #8C867E;
+  --br-accent: #F45127;
+  --br-accent-hover: #FF6238;
+  --br-accent-soft: rgba(244, 81, 39, 0.13);
+  --br-accent-border: rgba(244, 81, 39, 0.35);
+  --br-peach-bg: rgba(248, 217, 204, 0.1);
+  --br-peach-border: rgba(248, 217, 204, 0.24);
+  --br-peach-ink: #F8D9CC;
+  --br-missing-bg: rgba(243, 241, 236, 0.06);
+  --br-missing-border: rgba(243, 241, 236, 0.15);
+  --br-missing-ink: #D6D2C9;
+  --br-header-bg: rgba(15, 15, 14, 0.78);
+  --br-card-shadow: 0 18px 42px -24px rgba(0, 0, 0, 0.8);
+  --br-glow: rgba(244, 81, 39, 0.14);
+  --br-mark-confirmed-bg: rgba(244, 81, 39, 0.26);
+  --br-mark-unclear-bg: rgba(248, 217, 204, 0.22);
+}
+
+html.light {
+  color-scheme: light;
+  --br-bg: #F3F1EC;
+  --br-surface: #FAF9F6;
+  --br-surface-elevated: #FFFFFF;
+  --br-surface-sunken: #E8E6E1;
+  --br-surface-hover: #EAE7E1;
+  --br-border: rgba(23, 23, 23, 0.11);
+  --br-border-strong: rgba(23, 23, 23, 0.22);
+  --br-ink: #171717;
+  --br-ink-secondary: #44403C;
+  --br-muted: #77736E;
+  --br-accent: #F45127;
+  --br-accent-hover: #DC4119;
+  --br-accent-soft: rgba(244, 81, 39, 0.1);
+  --br-accent-border: rgba(244, 81, 39, 0.35);
+  --br-peach-bg: #F8D9CC;
+  --br-peach-border: rgba(140, 45, 18, 0.24);
+  --br-peach-ink: #8C2D12;
+  --br-missing-bg: #151515;
+  --br-missing-border: #151515;
+  --br-missing-ink: #F3F1EC;
+  --br-header-bg: rgba(243, 241, 236, 0.84);
+  --br-card-shadow: 0 18px 42px -26px rgba(23, 23, 23, 0.14);
+  --br-glow: rgba(244, 81, 39, 0.09);
+  --br-mark-confirmed-bg: rgba(244, 81, 39, 0.2);
+  --br-mark-unclear-bg: #F8D9CC;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-bg: var(--br-bg);
+  --color-surface: var(--br-surface);
+  --color-elevated: var(--br-surface-elevated);
+  --color-sunken: var(--br-surface-sunken);
+  --color-hover: var(--br-surface-hover);
+  --color-line: var(--br-border);
+  --color-line-strong: var(--br-border-strong);
+  --color-ink: var(--br-ink);
+  --color-ink-2: var(--br-ink-secondary);
+  --color-muted: var(--br-muted);
+  --color-accent: var(--br-accent);
+  --color-accent-hover: var(--br-accent-hover);
+  --color-accent-soft: var(--br-accent-soft);
+  --color-peach-bg: var(--br-peach-bg);
+  --color-peach-ink: var(--br-peach-ink);
+  --font-display: var(--font-bebas-neue), "Bebas Neue", Impact, sans-serif;
+  --font-sans: var(--font-inter), "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-plex-mono), "IBM Plex Mono", ui-monospace, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  background-color: var(--br-bg);
+  color: var(--br-ink);
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--br-bg);
+  color: var(--br-ink);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.22s ease, color 0.22s ease;
+}
+
+::selection {
+  background-color: #F45127;
+  color: #FFFFFF;
+}
+
+.label-meta {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  line-height: 1.25;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.br-surface-card {
+  background: var(--br-surface);
+  border: 1px solid var(--br-border);
+  box-shadow: var(--br-card-shadow);
+}
+
+.br-ambient-hero {
+  background-image:
+    radial-gradient(ellipse 60% 55% at 78% 28%, var(--br-glow), transparent 72%),
+    radial-gradient(ellipse 40% 40% at 15% 85%, rgba(248, 217, 204, 0.05), transparent 70%);
+}
+
+.br-subtle-grid {
+  background-image:
+    linear-gradient(to right, var(--br-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--br-border) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 35%, black 20%, transparent 100%);
+}
+
+.br-focus:focus-visible {
+  outline: 2px solid var(--br-accent);
+  outline-offset: 2px;
+}
+
+.br-mark-confirmed {
+  background-color: var(--br-mark-confirmed-bg);
+  border-bottom: 2px solid #F45127;
+  color: var(--br-ink);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+
+.br-mark-unclear {
+  background-color: var(--br-mark-unclear-bg);
+  border-bottom: 2px dashed #F8D9CC;
+  color: var(--br-ink);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+
+@keyframes brFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes brSlideInRight {
+  from {
+    opacity: 0;
+    transform: translateX(30px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes brScanLine {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(350%);
+  }
+}
+
+@keyframes brPulseDot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+    transform: scale(0.85);
+  }
+}
+
+.animate-br-fade-up {
+  animation: brFadeUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-br-slide-in {
+  animation: brSlideInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-br-scan {
+  animation: brScanLine 1.5s ease-in-out infinite;
+}
+
+.animate-br-pulse-dot {
+  animation: brPulseDot 1.4s ease-in-out infinite;
+}
+
+.animate-br-loader-bar {
+  animation: brScanLine 0.9s ease-in-out infinite;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--br-bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--br-border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--br-muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-br-fade-up,
+  .animate-br-slide-in,
+  .animate-br-scan,
+  .animate-br-pulse-dot,
+  .animate-br-loader-bar {
+    animation: none !important;
+  }
 }
