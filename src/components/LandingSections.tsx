@@ -113,6 +113,24 @@ const SUBSIDIARY_FEATURES = [
   },
 ];
 
+const CAPABILITY_SUMMARY = [
+  {
+    count: "4",
+    label: "Input Modes",
+    detail: "Plain text, chat screenshots (PNG/JPG/WEBP), voice notes (MP3/WAV/M4A/OGG), and PDF documents.",
+  },
+  {
+    count: "9",
+    label: "Project Categories",
+    detail: "Auto-detected with signal explanations or chosen manually—Website, Web App, Mobile, UI/UX, Brand, API, AI/ML, Desktop, and Other.",
+  },
+  {
+    count: "4",
+    label: "Output Formats",
+    detail: "WhatsApp message, formal email, custom-branded PDF project brief, and structured Markdown developer handoff.",
+  },
+];
+
 export function LandingSections({ onStartAnalysing }: LandingSectionsProps) {
   return (
     <>
@@ -214,6 +232,28 @@ export function LandingSections({ onStartAnalysing }: LandingSectionsProps) {
                 </article>
               );
             })}
+          </div>
+
+          {/* Supported inputs, categories, and outputs at a glance */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            {CAPABILITY_SUMMARY.map((cap) => (
+              <div
+                key={cap.label}
+                className="bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] border border-[var(--br-dark-border)] p-5 flex items-start gap-4"
+              >
+                <span className="font-display text-4xl leading-none text-[var(--br-accent)] tabular-nums shrink-0">
+                  {cap.count}
+                </span>
+                <div className="min-w-0">
+                  <h4 className="font-semibold text-sm text-white leading-snug">
+                    {cap.label}
+                  </h4>
+                  <p className="text-xs text-[var(--br-dark-muted)] mt-1 leading-relaxed">
+                    {cap.detail}
+                  </p>
+                </div>
+              </div>
+            ))}
           </div>
 
           {/* Subsidiary capabilities grid so judges immediately see everything built in */}
