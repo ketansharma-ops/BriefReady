@@ -1,7 +1,20 @@
 "use client";
 
 import React from "react";
-import { ArrowRight, ShieldCheck, MessageSquare, Layers } from "lucide-react";
+import {
+  ArrowRight,
+  ShieldCheck,
+  MessageSquare,
+  Layers,
+  Upload,
+  Wand2,
+  Link2,
+  GitCompare,
+  FolderOpen,
+  CalendarRange,
+  Palette,
+  Shield,
+} from "lucide-react";
 import { BrandMark } from "./BrandMark";
 
 interface LandingSectionsProps {
@@ -54,6 +67,49 @@ const CORE_FEATURES = [
     icon: Layers,
     title: "Multi-Format Generator",
     desc: "Transform the exact same reviewed findings into WhatsApp messages, formal emails, downloadable PDF project briefs, and developer handoffs—with every TBC label preserved.",
+  },
+];
+
+const SUBSIDIARY_FEATURES = [
+  {
+    icon: Upload,
+    title: "Screenshot, Audio & PDF Input",
+    desc: "Upload chat screenshots, voice notes, or client PDFs to extract verbatim text automatically.",
+  },
+  {
+    icon: Wand2,
+    title: "Reply Auto-Matcher",
+    desc: "Paste a full client reply email or message and auto-fill matching Step 03 clarification answers.",
+  },
+  {
+    icon: Link2,
+    title: "Shareable Client Q&A Link",
+    desc: "Send a clean, login-free link so clients answer open questions directly and return a reply code.",
+  },
+  {
+    icon: GitCompare,
+    title: "Brief Version Diff View",
+    desc: "Compare v1, v2, and later brief snapshots to see every addition, edit, and status change.",
+  },
+  {
+    icon: FolderOpen,
+    title: "Saved Projects Library",
+    desc: "Auto-save, rename, delete, and switch between up to 25 client briefs locally in your browser.",
+  },
+  {
+    icon: CalendarRange,
+    title: "Rough Timeline & Effort Ranges",
+    desc: "Honest milestone ranges across Discovery, Design, Build, and QA that widen for TBC items.",
+  },
+  {
+    icon: Palette,
+    title: "Custom PDF Branding",
+    desc: "Add your studio name, logo, email, phone, website, and footer note directly to exported PDFs.",
+  },
+  {
+    icon: Shield,
+    title: "API Rate Limiting",
+    desc: "Built-in per-IP sliding-window protection on live AI endpoints to safeguard API quota.",
   },
 ];
 
@@ -158,6 +214,50 @@ export function LandingSections({ onStartAnalysing }: LandingSectionsProps) {
                 </article>
               );
             })}
+          </div>
+
+          {/* Subsidiary capabilities grid so judges immediately see everything built in */}
+          <div className="pt-8 border-t border-[var(--br-peach-border)] space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+              <div>
+                <span className="label-meta text-[var(--br-peach-ink)]">
+                  Also Built In · Full Platform Capabilities
+                </span>
+                <h3 className="font-display text-2xl sm:text-3xl leading-tight text-[var(--br-ink)] mt-1">
+                  Everything needed from raw message to client-ready handoff.
+                </h3>
+              </div>
+              <span className="text-xs font-medium text-[var(--br-ink-2)] shrink-0">
+                8 built-in workflow &amp; safety tools
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {SUBSIDIARY_FEATURES.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="bg-[var(--br-surface)] border border-[var(--br-border)] p-4 flex items-start gap-3 transition-colors hover:border-[var(--br-border-strong)]"
+                  >
+                    <div className="w-8 h-8 shrink-0 bg-[var(--br-accent-soft)] border border-[var(--br-peach-border)] flex items-center justify-center">
+                      <Icon
+                        className="w-4 h-4 text-[var(--br-accent)]"
+                        strokeWidth={1.8}
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <h4 className="font-semibold text-sm text-[var(--br-ink)] leading-snug">
+                        {item.title}
+                      </h4>
+                      <p className="text-xs text-[var(--br-ink-2)] mt-1 leading-relaxed">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       </section>
