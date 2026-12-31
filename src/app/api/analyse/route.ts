@@ -4,6 +4,11 @@ import { runDemoAnalysis } from "@/lib/demo-engine";
 import { verifyEvidenceQuote } from "@/lib/evidence";
 import { buildSystemPrompt, buildUserPrompt } from "@/lib/prompts";
 import {
+  buildRateLimitHeaders,
+  checkRateLimit,
+  rateLimitExceededResponse,
+} from "@/lib/rate-limit";
+import {
   AnalyseRequestSchema,
   RawAnalysisResponseSchema,
   type AnalysisResult,
@@ -171,6 +176,17 @@ function selectActiveProvider():
 }
 
 export async function POST(req: Request) {
+  // Feature #10: Protect /api/analyse against quota abuse (12 req / min / IP)
+  const limit = checkRateLimit(req, {
+    namespace: "analyse",
+    limit: 12,
+    windowMs: 60_000,
+  });
+  if (!limit.allowed) {
+    return rateLimitExceededResponse(limit);
+  }
+  const rateHeaders = buildRateLimitHeaders(limit);
+
   let rawBody: unknown;
   try {
     rawBody = await req.json();
@@ -204,7 +220,7 @@ export async function POST(req: Request) {
       "Generated locally with rule-based extraction. No external AI call was made. Add GEMINI_API_KEY or OPENAI_API_KEY for live AI analysis."
     );
     return NextResponse.json(demoResult, {
-      headers: { "Cache-Control": "no-store" },
+      headers: { "Cache-Control": "no-store", ...rateHeaders },
     });
   }
 
@@ -398,7 +414,7 @@ export async function POST(req: Request) {
     };
 
     return NextResponse.json(result, {
-      headers: { "Cache-Control": "no-store" },
+      headers: { "Cache-Control": "no-store", ...rateHeaders },
     });
   } catch (err) {
     const isAbort =

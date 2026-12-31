@@ -207,3 +207,142 @@ export const AnalyseRequestSchema = z.object({
 });
 
 export const MAX_REQUEST_CHARS = 12000;
+
+/* ---------- Feature #5: Brief Version History & Diff ---------- */
+export interface BriefDiffEntry {
+  id: string;
+  sectionNumber: string;
+  sectionTitle: string;
+  kind: "added" | "removed" | "updated" | "status_changed";
+  beforeText?: string;
+  afterText?: string;
+  beforeStatus?: FindingStatus | "NOTE";
+  afterStatus?: FindingStatus | "NOTE";
+}
+
+/* ---------- Feature #6: Saved Projects Library ---------- */
+export interface SavedProject {
+  id: string;
+  name: string;
+  updatedAt: string;
+  createdAt: string;
+  requestText: string;
+  categoryMode: "auto" | "manual";
+  manualCategory: ProjectCategory | null;
+  analysis: AnalysisResult | null;
+  brief: ProjectBrief | null;
+  briefHistory: ProjectBrief[];
+  activityLog: ClarificationEvent[];
+}
+
+/* ---------- Feature #8: Rough Timeline & Effort Ranges ---------- */
+export interface TimelinePhase {
+  id: string;
+  phase: string;
+  minDays: number;
+  maxDays: number;
+  summary: string;
+  confidence: "high" | "medium" | "low";
+  uncertaintyNote?: string;
+}
+
+export interface TimelineEstimate {
+  category: ProjectCategory;
+  totalMinDays: number;
+  totalMaxDays: number;
+  totalMinWeeks: string;
+  totalMaxWeeks: string;
+  confirmedCount: number;
+  unresolvedCount: number;
+  confidenceLabel: string;
+  disclaimer: string;
+  phases: TimelinePhase[];
+}
+
+/* ---------- Feature #9: PDF & Branding Customization ---------- */
+export interface BrandSettings {
+  studioName: string;
+  tagline: string;
+  contactEmail: string;
+  contactPhone: string;
+  website: string;
+  footerNote: string;
+  logoDataUrl: string | null; // PNG/JPG data URL resized client-side
+}
+
+export const DEFAULT_BRAND_SETTINGS: BrandSettings = {
+  studioName: "BriefReady",
+  tagline: "Evidence-First Project Brief",
+  contactEmail: "",
+  contactPhone: "",
+  website: "",
+  footerNote:
+    'Items marked "To be confirmed" are unresolved decisions, not confirmed commitments.',
+  logoDataUrl: null,
+};
+
+/* ---------- Feature #2: Reply Auto-Matcher ---------- */
+export const MatchRepliesRequestSchema = z.object({
+  clientReply: z
+    .string()
+    .trim()
+    .min(5, "Please paste a client reply message to match.")
+    .max(12000, "Client reply is too long (max 12,000 characters)."),
+  questions: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        title: z.string().min(1),
+        question: z.string().min(1),
+        currentStatus: FindingStatusSchema,
+      })
+    )
+    .min(1)
+    .max(40),
+  forceDemo: z.boolean().optional().default(false),
+});
+
+export const MatchedReplyItemSchema = z.object({
+  findingId: z.string().min(1),
+  answer: z.string().min(1).max(1000),
+  suggestedStatus: FindingStatusSchema,
+  confidence: z.enum(["high", "medium", "low"]).default("medium"),
+  reason: z.string().max(300).optional(),
+});
+export type MatchedReplyItem = z.infer<typeof MatchedReplyItemSchema>;
+
+export const RawMatchRepliesResponseSchema = z.object({
+  matches: z.array(MatchedReplyItemSchema).max(40),
+  unmatchedNote: z.string().max(400).optional(),
+});
+
+/* ---------- Feature #3: Shareable Client Q&A Link ---------- */
+export interface ShareableQuestionItem {
+  id: string;
+  title: string;
+  status: FindingStatus;
+  priority: Priority;
+  question: string;
+  context: string;
+}
+
+export interface ShareableQaPayload {
+  v: 1;
+  projectTitle: string;
+  category: ProjectCategory;
+  studioName?: string;
+  createdAt: string;
+  questions: ShareableQuestionItem[];
+}
+
+export interface ShareableAnswerPayload {
+  v: 1;
+  projectTitle: string;
+  submittedAt: string;
+  clientName?: string;
+  answers: Array<{
+    id: string;
+    answer: string;
+  }>;
+}
+

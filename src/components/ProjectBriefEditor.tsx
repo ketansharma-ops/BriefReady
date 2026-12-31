@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   Copy,
   RefreshCw,
@@ -10,20 +10,28 @@ import {
   Pencil,
   Check,
   StickyNote,
+  GitCompare,
+  CalendarRange,
 } from "lucide-react";
 import { briefToPlainText } from "@/lib/brief-builder";
-import type { ProjectBrief } from "@/lib/types";
+import { computeBriefDiff } from "@/lib/brief-diff";
+import { buildTimelineEstimate } from "@/lib/timeline";
+import type { AnalysisResult, ProjectBrief } from "@/lib/types";
 import { cn, copyToClipboard, formatTimestamp } from "@/lib/utils";
 
 interface ProjectBriefEditorProps {
+  analysis: AnalysisResult;
   brief: ProjectBrief;
+  briefHistory: ProjectBrief[];
   onUpdateBrief: (updated: ProjectBrief) => void;
   onRegenerate: () => void;
   onNotify: (msg: string, tone?: "success" | "info" | "error") => void;
 }
 
 export function ProjectBriefEditor({
+  analysis,
   brief,
+  briefHistory,
   onUpdateBrief,
   onRegenerate,
   onNotify,
@@ -31,6 +39,27 @@ export function ProjectBriefEditor({
   const [editingItemId, setEditingItemId] = useState<string | null>(null);
   const [editingText, setEditingText] = useState("");
   const [openNoteSectionId, setOpenNoteSectionId] = useState<string | null>(null);
+
+  // Feature #5: Version Diff View
+  const [showDiff, setShowDiff] = useState(false);
+  const olderSnapshots = useMemo(
+    () => briefHistory.filter((h) => h.version < brief.version),
+    [briefHistory, brief.version]
+  );
+  const [compareVersion, setCompareVersion] = useState<number | null>(null);
+  const activeCompare =
+    olderSnapshots.find((s) => s.version === compareVersion) ??
+    olderSnapshots[olderSnapshots.length - 1] ??
+    null;
+
+  const diffEntries = useMemo(
+    () => (activeCompare ? computeBriefDiff(activeCompare, brief) : []),
+    [activeCompare, brief]
+  );
+
+  // Feature #8: Rough Timeline & Effort Ranges
+  const [showTimeline, setShowTimeline] = useState(true);
+  const timeline = useMemo(() => buildTimelineEstimate(analysis), [analysis]);
 
   const handleCopyBrief = async () => {
     const ok = await copyToClipboard(briefToPlainText(brief));
@@ -73,14 +102,42 @@ export function ProjectBriefEditor({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {olderSnapshots.length > 0 && (
+            <button
+              type="button"
+              onClick={() => setShowDiff((v) => !v)}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3.5 py-2.5 border text-xs font-semibold transition-colors cursor-pointer",
+                showDiff
+                  ? "bg-[var(--br-dark-band)] text-[var(--br-dark-ink)] border-[var(--br-dark-band)]"
+                  : "bg-[var(--br-surface)] hover:bg-[var(--br-card)] text-[var(--br-ink)] border-[var(--br-border-strong)]"
+              )}
+            >
+              <GitCompare className="w-3.5 h-3.5 text-[var(--br-accent)]" />
+              Compare v{activeCompare?.version} → v{brief.version}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setShowTimeline((v) => !v)}
+            className={cn(
+              "inline-flex items-center gap-1.5 px-3.5 py-2.5 border text-xs font-semibold transition-colors cursor-pointer",
+              showTimeline
+                ? "bg-[var(--br-peach)] text-[var(--br-peach-ink)] border-[var(--br-peach-border)]"
+                : "bg-[var(--br-surface)] hover:bg-[var(--br-card)] text-[var(--br-ink)] border-[var(--br-border-strong)]"
+            )}
+          >
+            <CalendarRange className="w-3.5 h-3.5" />
+            Timeline Range
+          </button>
           <button
             type="button"
             onClick={onRegenerate}
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--br-card)] hover:bg-[var(--br-card-hover)] border border-[var(--br-border-strong)] text-xs font-semibold text-[var(--br-ink)] transition-colors cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" />
-            Sync from Findings
+            Sync
           </button>
           <button
             type="button"
@@ -88,11 +145,155 @@ export function ProjectBriefEditor({
             className="inline-flex items-center gap-2 px-4 py-2.5 bg-[var(--br-accent)] hover:bg-[var(--br-accent-hover)] text-white text-xs font-semibold transition-colors cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5" />
-            Copy Entire Brief
+            Copy Brief
           </button>
         </div>
       </div>
 
+      {/* Feature #5: Brief Version Diff Panel */}
+      {showDiff && activeCompare && (
+        <div className="border border-[var(--br-border-strong)] bg-[var(--br-surface)] p-5 space-y-4 animate-br-fade-up">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[var(--br-border)]">
+            <div className="flex items-center gap-2">
+              <GitCompare className="w-4 h-4 text-[var(--br-accent)]" />
+              <div>
+                <h4 className="text-sm font-semibold text-[var(--br-ink)]">
+                  Brief Version Comparison
+                </h4>
+                <p className="text-xs text-[var(--br-muted)]">
+                  {diffEntries.length} change{diffEntries.length === 1 ? "" : "s"} between v
+                  {activeCompare.version} and v{brief.version}
+                </p>
+              </div>
+            </div>
+            <select
+              value={activeCompare.version}
+              onChange={(e) => setCompareVersion(Number(e.target.value))}
+              aria-label="Compare against previous version"
+              className="bg-[var(--br-bg)] border border-[var(--br-border-strong)] px-3 py-1.5 text-xs font-semibold text-[var(--br-ink)]"
+            >
+              {olderSnapshots.map((snap) => (
+                <option key={snap.version} value={snap.version}>
+                  Compare against v{snap.version}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {diffEntries.length === 0 ? (
+            <p className="text-sm text-[var(--br-muted)]">
+              No differences detected between v{activeCompare.version} and v{brief.version}.
+            </p>
+          ) : (
+            <div className="space-y-2.5 max-h-[360px] overflow-y-auto pr-1">
+              {diffEntries.map((entry) => (
+                <div
+                  key={entry.id}
+                  className={cn(
+                    "p-3.5 border text-xs space-y-1.5",
+                    entry.kind === "status_changed" &&
+                      "bg-[var(--br-accent-soft)] border-[var(--br-accent)]/40",
+                    entry.kind === "added" &&
+                      "bg-[var(--br-surface)] border-[var(--br-accent)] border-l-[3px]",
+                    entry.kind === "updated" &&
+                      "bg-[var(--br-peach)]/55 border-[var(--br-peach-border)]",
+                    entry.kind === "removed" &&
+                      "bg-[var(--br-card)] border-[var(--br-border)]"
+                  )}
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-semibold text-[var(--br-ink)]">
+                      {entry.sectionNumber}. {entry.sectionTitle}
+                    </span>
+                    <span className="px-2 py-0.5 bg-[var(--br-surface)] border border-[var(--br-border)] text-[10px] font-semibold uppercase tracking-[0.05em]">
+                      {entry.kind === "status_changed"
+                        ? `${entry.beforeStatus} → ${entry.afterStatus}`
+                        : entry.kind}
+                    </span>
+                  </div>
+                  {entry.beforeText && (
+                    <p className="text-[var(--br-muted)] line-through leading-relaxed">
+                      − {entry.beforeText}
+                    </p>
+                  )}
+                  {entry.afterText && (
+                    <p className="text-[var(--br-ink)] font-medium leading-relaxed">
+                      + {entry.afterText}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Feature #8: Rough Timeline & Effort Ranges */}
+      {showTimeline && (
+        <div className="border border-[var(--br-border)] bg-[var(--br-surface)] p-5 sm:p-6 space-y-4 animate-br-fade-up">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-3 border-b border-[var(--br-border)]">
+            <div>
+              <div className="flex items-center gap-2">
+                <CalendarRange className="w-4 h-4 text-[var(--br-accent)]" />
+                <span className="label-meta text-[var(--br-accent)]">
+                  Rough Timeline &amp; Effort Range
+                </span>
+              </div>
+              <p className="font-display text-2xl text-[var(--br-ink)] mt-1 tabular-nums">
+                {timeline.totalMinDays}–{timeline.totalMaxDays} working days{" "}
+                <span className="text-base font-medium text-[var(--br-muted)]">
+                  ({timeline.totalMinWeeks} – {timeline.totalMaxWeeks})
+                </span>
+              </p>
+            </div>
+            <span className="text-xs font-medium px-2.5 py-1 bg-[var(--br-card)] border border-[var(--br-border)] text-[var(--br-ink-2)]">
+              {timeline.confidenceLabel}
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            {timeline.phases.map((p) => {
+              const widthPct = Math.min(
+                100,
+                Math.max(12, (p.maxDays / Math.max(1, timeline.totalMaxDays)) * 100)
+              );
+              return (
+                <div key={p.id} className="space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-semibold text-[var(--br-ink)]">
+                      {p.phase}
+                    </span>
+                    <span className="font-semibold text-[var(--br-accent)] tabular-nums">
+                      {p.minDays}–{p.maxDays} days
+                    </span>
+                  </div>
+                  <div className="w-full h-2 bg-[var(--br-card)] overflow-hidden">
+                    <div
+                      className="h-full bg-[var(--br-accent)]/80"
+                      style={{ width: `${widthPct}%` }}
+                    />
+                  </div>
+                  <p className="text-xs text-[var(--br-ink-2)]">
+                    {p.summary}
+                    {p.uncertaintyNote ? (
+                      <span className="text-[var(--br-peach-ink)] font-medium">
+                        {" "}
+                        · {p.uncertaintyNote}
+                      </span>
+                    ) : null}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+
+          <p className="text-[11px] text-[var(--br-muted)] pt-2 border-t border-[var(--br-border)] leading-relaxed">
+            {timeline.disclaimer}
+          </p>
+        </div>
+      )}
+
+      {/* 11 Structured Sections */}
       <div className="space-y-4">
         {brief.sections.map((section) => {
           const activeCount = section.items.filter((i) => !i.removed).length;

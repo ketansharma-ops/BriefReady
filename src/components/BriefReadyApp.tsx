@@ -1,22 +1,30 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, Tag, Info } from "lucide-react";
+import { ArrowLeft, Tag, Info, FolderOpen } from "lucide-react";
 import { buildProjectBrief } from "@/lib/brief-builder";
 import {
+  deleteProject,
   hasCompletedOnboarding,
+  loadBranding,
   loadDraft,
+  loadProjects,
   markOnboardingCompleted,
+  saveBranding,
   saveDraft,
+  upsertProject,
 } from "@/lib/storage";
-import type {
-  AnalysisApiStatus,
-  AnalysisResult,
-  ClarificationEvent,
-  Finding,
-  FindingStatus,
-  ProjectBrief,
-  ProjectCategory,
+import {
+  DEFAULT_BRAND_SETTINGS,
+  type AnalysisApiStatus,
+  type AnalysisResult,
+  type BrandSettings,
+  type ClarificationEvent,
+  type Finding,
+  type FindingStatus,
+  type ProjectBrief,
+  type ProjectCategory,
+  type SavedProject,
 } from "@/lib/types";
 import { generateId } from "@/lib/utils";
 import { AnalysisProgress } from "./AnalysisProgress";
@@ -32,6 +40,7 @@ import { OnboardingModal } from "./OnboardingModal";
 import { OutputGenerator } from "./OutputGenerator";
 import { ProjectBriefEditor } from "./ProjectBriefEditor";
 import { ResultsDashboard } from "./ResultsDashboard";
+import { SavedProjectsDrawer } from "./SavedProjectsDrawer";
 import { ThemeToggle } from "./ThemeToggle";
 import { ToastStack, type ToastItem } from "./Toast";
 import { VaguenessSection } from "./VaguenessSection";
@@ -51,7 +60,15 @@ export function BriefReadyApp() {
   const [loaderDone, setLoaderDone] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
+  const [showProjectsDrawer, setShowProjectsDrawer] = useState(false);
   const [view, setView] = useState<AppView>("home");
+
+  // Feature #6: Saved Projects Library
+  const [projects, setProjects] = useState<SavedProject[]>([]);
+  const [activeProjectId, setActiveProjectId] = useState<string | null>(null);
+
+  // Feature #9: PDF & Studio Branding
+  const [branding, setBranding] = useState<BrandSettings>(DEFAULT_BRAND_SETTINGS);
 
   // API provider status
   const [apiStatus, setApiStatus] = useState<AnalysisApiStatus | null>(null);
@@ -74,9 +91,10 @@ export function BriefReadyApp() {
   );
   const [lastAttemptDemo, setLastAttemptDemo] = useState(false);
 
-  // Results & editing state
+  // Results, Brief & Feature #5 Version History
   const [analysis, setAnalysis] = useState<AnalysisResult | null>(null);
   const [brief, setBrief] = useState<ProjectBrief | null>(null);
+  const [briefHistory, setBriefHistory] = useState<ProjectBrief[]>([]);
   const [activityLog, setActivityLog] = useState<ClarificationEvent[]>([]);
   const [activeModule, setActiveModule] =
     useState<DashboardModule>("requirements");
@@ -85,9 +103,7 @@ export function BriefReadyApp() {
   );
   const [clarifyFocusId, setClarifyFocusId] = useState<string | null>(null);
 
-  // Toasts
   const [toasts, setToasts] = useState<ToastItem[]>([]);
-
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const stageTimersRef = useRef<number[]>([]);
 
@@ -106,23 +122,26 @@ export function BriefReadyApp() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  // Hydrate onboarding, local draft, and check API provider availability
+  // Hydrate onboarding, local draft, projects library, branding, and API status
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(() => {
       if (cancelled) return;
-      const done = hasCompletedOnboarding();
-      if (!done) {
-        setShowOnboarding(true);
-      }
+      if (!hasCompletedOnboarding()) setShowOnboarding(true);
+
+      setProjects(loadProjects());
+      setBranding(loadBranding());
 
       const draft = loadDraft();
       if (draft) {
+        if (draft.activeProjectId) setActiveProjectId(draft.activeProjectId);
         if (draft.requestText) setRequestText(draft.requestText);
         if (draft.categoryMode) setCategoryMode(draft.categoryMode);
         if (draft.manualCategory) setManualCategory(draft.manualCategory);
         if (draft.analysis) setAnalysis(draft.analysis);
         if (draft.brief) setBrief(draft.brief);
+        if (Array.isArray(draft.briefHistory)) setBriefHistory(draft.briefHistory);
+        else if (draft.brief) setBriefHistory([draft.brief]);
         if (Array.isArray(draft.activityLog)) setActivityLog(draft.activityLog);
       }
 
@@ -135,9 +154,7 @@ export function BriefReadyApp() {
         if (cancelled) return;
         if (data) {
           setApiStatus(data);
-          if (!data.liveAvailable) {
-            setUseDemoMode(true);
-          }
+          if (!data.liveAvailable) setUseDemoMode(true);
         }
       })
       .catch(() => {
@@ -156,24 +173,60 @@ export function BriefReadyApp() {
     };
   }, []);
 
+  // Persist active draft locally
   useEffect(() => {
     if (!hydrated) return;
     saveDraft({
+      activeProjectId,
       requestText,
       categoryMode,
       manualCategory,
       analysis,
       brief,
+      briefHistory,
       activityLog,
       savedAt: new Date().toISOString(),
     });
   }, [
     hydrated,
+    activeProjectId,
     requestText,
     categoryMode,
     manualCategory,
     analysis,
     brief,
+    briefHistory,
+    activityLog,
+  ]);
+
+  // Persist active project into the Saved Projects Library whenever analysis/brief updates
+  useEffect(() => {
+    if (!hydrated || !activeProjectId || !analysis) return;
+    const now = new Date().toISOString();
+    const existing = loadProjects().find((p) => p.id === activeProjectId);
+    const updatedList = upsertProject({
+      id: activeProjectId,
+      name: existing?.name || analysis.projectTitle,
+      createdAt: existing?.createdAt || now,
+      updatedAt: now,
+      requestText,
+      categoryMode,
+      manualCategory,
+      analysis,
+      brief,
+      briefHistory,
+      activityLog,
+    });
+    queueMicrotask(() => setProjects(updatedList));
+  }, [
+    hydrated,
+    activeProjectId,
+    requestText,
+    categoryMode,
+    manualCategory,
+    analysis,
+    brief,
+    briefHistory,
     activityLog,
   ]);
 
@@ -183,15 +236,18 @@ export function BriefReadyApp() {
     };
   }, []);
 
+  const handleUpdateBranding = useCallback((next: BrandSettings) => {
+    setBranding(next);
+    saveBranding(next);
+  }, []);
+
   const scrollToWorkspace = useCallback((focusEditor = false) => {
     setView("home");
     window.setTimeout(() => {
       const el = document.getElementById("workspace");
       el?.scrollIntoView({ behavior: "smooth", block: "start" });
       if (focusEditor) {
-        window.setTimeout(() => {
-          textareaRef.current?.focus();
-        }, 320);
+        window.setTimeout(() => textareaRef.current?.focus(), 320);
       }
     }, 30);
   }, []);
@@ -206,7 +262,7 @@ export function BriefReadyApp() {
     const trimmed = requestText.trim();
     if (!trimmed) {
       setValidationError(
-        "Please paste a client request before continuing to analysis."
+        "Please paste a client request (or upload a file) before continuing."
       );
       textareaRef.current?.focus();
       return;
@@ -230,7 +286,6 @@ export function BriefReadyApp() {
   const runAnalysis = useCallback(
     async (overrideDemo?: boolean) => {
       if (isAnalysing) return;
-
       const trimmed = requestText.trim();
       if (!trimmed || trimmed.length < 8) {
         setValidationError(
@@ -294,10 +349,8 @@ export function BriefReadyApp() {
         setStageIndex(5);
 
         const nextBrief = buildProjectBrief(result, 0);
-        setAnalysis(result);
-        setBrief(nextBrief);
-        setActiveModule("requirements");
-        setActivityLog([
+        const newProjId = generateId("proj");
+        const initialLog: ClarificationEvent[] = [
           {
             id: generateId("ev"),
             timestamp: new Date().toISOString(),
@@ -309,14 +362,21 @@ export function BriefReadyApp() {
               : `Live AI analysis completed (${result.modelName}) with programmatic quote verification.`,
             sourceType: "Original Request",
           },
-        ]);
+        ];
+
+        setActiveProjectId(newProjId);
+        setAnalysis(result);
+        setBrief(nextBrief);
+        setBriefHistory([nextBrief]);
+        setActiveModule("requirements");
+        setActivityLog(initialLog);
         setIsAnalysing(false);
         window.scrollTo({ top: 0, behavior: "smooth" });
 
         notify(
           result.isDemo
-            ? "Demo preview complete. Follow Steps 01 → 05."
-            : "Project analysis complete! Follow Steps 01 → 05.",
+            ? "Demo preview saved to Projects. Follow Steps 01 → 05."
+            : "Project analysis saved! Follow Steps 01 → 05.",
           result.isDemo ? "info" : "success"
         );
       } catch {
@@ -354,7 +414,7 @@ export function BriefReadyApp() {
           clarificationUpdatedAt: new Date().toISOString(),
           sourceType: "Client Clarification",
           explanation:
-            newStatus === "CONFIRMED"
+            newStatus === "CONFIRMED" && !f.explanation.includes("Resolved via client clarification.")
               ? `${f.explanation} Resolved via client clarification.`
               : f.explanation,
           whyClassified: `Updated to ${newStatus} based on recorded client clarification while preserving the original request.`,
@@ -387,11 +447,65 @@ export function BriefReadyApp() {
     [analysis, notify]
   );
 
+  const handleBulkApplyClarifications = useCallback(
+    (
+      updates: Array<{ findingId: string; answer: string; status: FindingStatus }>
+    ) => {
+      if (!analysis || updates.length === 0) return;
+      const updateMap = new Map(updates.map((u) => [u.findingId, u]));
+      const now = new Date().toISOString();
+
+      const updatedFindings: Finding[] = analysis.findings.map((f) => {
+        const u = updateMap.get(f.id);
+        if (!u) return f;
+        return {
+          ...f,
+          status: u.status,
+          clarificationAnswer: u.answer,
+          clarificationUpdatedAt: now,
+          sourceType: "Client Clarification",
+          explanation:
+            u.status === "CONFIRMED" && !f.explanation.includes("Resolved via client clarification.")
+              ? `${f.explanation} Resolved via client clarification.`
+              : f.explanation,
+          whyClassified: `Updated to ${u.status} from matched/imported client reply.`,
+        };
+      });
+
+      const events: ClarificationEvent[] = updates.map((u) => {
+        const target = analysis.findings.find((f) => f.id === u.findingId);
+        return {
+          id: generateId("ev"),
+          timestamp: now,
+          findingId: u.findingId,
+          findingTitle: target?.title || "Requirement",
+          action: "reclassified",
+          fromStatus: target?.status,
+          toStatus: u.status,
+          summary: `Applied client answer: "${u.answer.slice(0, 120)}${
+            u.answer.length > 120 ? "…" : ""
+          }" (${target?.status ?? "?"} → ${u.status}).`,
+          sourceType: "Client Clarification",
+        };
+      });
+
+      setAnalysis({ ...analysis, findings: updatedFindings });
+      setActivityLog((prev) => [...events, ...prev]);
+      notify(
+        `Saved ${updates.length} clarification${updates.length === 1 ? "" : "s"}! Click Regenerate Brief to update Brief & Diff.`,
+        "success"
+      );
+    },
+    [analysis, notify]
+  );
+
   const handleRegenerateBrief = useCallback(() => {
     if (!analysis) return;
-    const nextVersion = (brief?.version ?? 0) + 1;
-    const updatedBrief = buildProjectBrief(analysis, brief?.version ?? 0);
+    const prevVersion = brief?.version ?? 0;
+    const nextVersion = prevVersion + 1;
+    const updatedBrief = buildProjectBrief(analysis, prevVersion);
     setBrief(updatedBrief);
+    setBriefHistory((prev) => [...prev.slice(-11), updatedBrief]);
     setActiveModule("brief");
     setActivityLog((prev) => [
       {
@@ -400,12 +514,12 @@ export function BriefReadyApp() {
         findingId: analysis.id,
         findingTitle: `Project Brief v${nextVersion}`,
         action: "brief_regenerated",
-        summary: `Regenerated project brief from current verified findings and recorded client clarifications.`,
+        summary: `Regenerated brief v${nextVersion} from current findings & client clarifications (diff available vs v${prevVersion}).`,
         sourceType: "Client Clarification",
       },
       ...prev,
     ]);
-    notify(`Project Brief v${nextVersion} regenerated.`, "success");
+    notify(`Project Brief v${nextVersion} generated! Check Compare Versions for diffs.`, "success");
     window.setTimeout(() => {
       document
         .getElementById("analysis-step-anchor")
@@ -421,6 +535,112 @@ export function BriefReadyApp() {
     setView("home");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }, []);
+
+  /* Feature #6: Saved Projects Library handlers */
+  const handleSaveCurrentProject = useCallback(() => {
+    const id = activeProjectId || generateId("proj");
+    const now = new Date().toISOString();
+    const existing = projects.find((p) => p.id === id);
+    const list = upsertProject({
+      id,
+      name:
+        existing?.name ||
+        analysis?.projectTitle ||
+        requestText.trim().slice(0, 40) ||
+        "Untitled Project",
+      createdAt: existing?.createdAt || now,
+      updatedAt: now,
+      requestText,
+      categoryMode,
+      manualCategory,
+      analysis,
+      brief,
+      briefHistory,
+      activityLog,
+    });
+    setActiveProjectId(id);
+    setProjects(list);
+    notify("Project saved locally.", "success");
+  }, [
+    activeProjectId,
+    projects,
+    analysis,
+    requestText,
+    categoryMode,
+    manualCategory,
+    brief,
+    briefHistory,
+    activityLog,
+    notify,
+  ]);
+
+  const handleOpenProject = useCallback(
+    (proj: SavedProject) => {
+      setActiveProjectId(proj.id);
+      setRequestText(proj.requestText);
+      setCategoryMode(proj.categoryMode);
+      setManualCategory(proj.manualCategory);
+      setAnalysis(proj.analysis);
+      setBrief(proj.brief);
+      setBriefHistory(
+        proj.briefHistory && proj.briefHistory.length > 0
+          ? proj.briefHistory
+          : proj.brief
+            ? [proj.brief]
+            : []
+      );
+      setActivityLog(proj.activityLog || []);
+      setActiveModule("requirements");
+      setView(proj.analysis && proj.brief ? "studio" : "home");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      notify(`Opened "${proj.name}".`, "info");
+    },
+    [notify]
+  );
+
+  const handleNewBlankProject = useCallback(() => {
+    setActiveProjectId(null);
+    setRequestText("");
+    setCategoryMode("auto");
+    setManualCategory(null);
+    setAnalysis(null);
+    setBrief(null);
+    setBriefHistory([]);
+    setActivityLog([]);
+    setActiveModule("requirements");
+    setView("home");
+    window.setTimeout(() => {
+      document.getElementById("workspace")?.scrollIntoView({ behavior: "smooth" });
+      textareaRef.current?.focus();
+    }, 50);
+  }, []);
+
+  const handleRenameProject = useCallback(
+    (id: string, newName: string) => {
+      const target = projects.find((p) => p.id === id);
+      if (!target) return;
+      const list = upsertProject({
+        ...target,
+        name: newName,
+        updatedAt: new Date().toISOString(),
+      });
+      setProjects(list);
+      notify(`Renamed to "${newName}".`, "success");
+    },
+    [projects, notify]
+  );
+
+  const handleDeleteProject = useCallback(
+    (id: string) => {
+      const list = deleteProject(id);
+      setProjects(list);
+      if (activeProjectId === id) {
+        setActiveProjectId(null);
+      }
+      notify("Project deleted from local library.", "info");
+    },
+    [activeProjectId, notify]
+  );
 
   const inspectedFinding =
     analysis?.findings.find((f) => f.id === inspectedFindingId) ?? null;
@@ -449,10 +669,25 @@ export function BriefReadyApp() {
         onClose={() => setShowCategoryModal(false)}
       />
 
+      <SavedProjectsDrawer
+        open={showProjectsDrawer}
+        projects={projects}
+        activeProjectId={activeProjectId}
+        onClose={() => setShowProjectsDrawer(false)}
+        onOpenProject={handleOpenProject}
+        onNewProject={handleNewBlankProject}
+        onSaveCurrent={handleSaveCurrentProject}
+        onRenameProject={handleRenameProject}
+        onDeleteProject={handleDeleteProject}
+        canSaveCurrent={Boolean(requestText.trim() || analysis)}
+      />
+
       {view === "home" ? (
         <>
           <Navbar
             onStartAnalysing={() => scrollToWorkspace(true)}
+            onOpenProjects={() => setShowProjectsDrawer(true)}
+            projectCount={projects.length}
             engineLabel={apiStatus?.envHint || "Checking AI engine status..."}
             isLive={Boolean(apiStatus?.liveAvailable && !useDemoMode)}
           />
@@ -477,6 +712,7 @@ export function BriefReadyApp() {
               isAnalysing={isAnalysing}
               onOpenSetup={handleOpenCategoryModal}
               onPasteSuccess={() => notify("Pasted from clipboard.", "info")}
+              onNotify={notify}
               hasExistingResults={Boolean(analysis && brief)}
               onResumeResults={() => {
                 setView("studio");
@@ -489,13 +725,12 @@ export function BriefReadyApp() {
           </main>
         </>
       ) : (
-        /* Dedicated, distraction-free Guided Analysis Studio */
         <div className="min-h-screen flex flex-col">
           <header
             className="sticky top-0 z-40 border-b border-[var(--br-border)] backdrop-blur-sm"
             style={{ backgroundColor: "var(--br-header-bg)" }}
           >
-            <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <div className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
               <div className="flex items-center gap-3 min-w-0">
                 <button
                   type="button"
@@ -515,9 +750,9 @@ export function BriefReadyApp() {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2.5 shrink-0">
+              <div className="flex items-center gap-2 shrink-0">
                 {analysis && !isAnalysing && (
-                  <span className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--br-card)] border border-[var(--br-border)] text-xs font-medium text-[var(--br-ink-2)]">
+                  <span className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--br-card)] border border-[var(--br-border)] text-xs font-medium text-[var(--br-ink-2)]">
                     <Tag className="w-3 h-3 text-[var(--br-accent)]" />
                     {analysis.category}
                   </span>
@@ -528,6 +763,19 @@ export function BriefReadyApp() {
                     Demo
                   </span>
                 )}
+                <button
+                  type="button"
+                  onClick={() => setShowProjectsDrawer(true)}
+                  className="inline-flex items-center gap-1.5 px-3 py-2 border border-[var(--br-border)] bg-[var(--br-surface)] hover:bg-[var(--br-card)] text-xs font-semibold text-[var(--br-ink)] transition-colors cursor-pointer"
+                >
+                  <FolderOpen className="w-3.5 h-3.5 text-[var(--br-accent)]" />
+                  <span className="hidden sm:inline">Projects</span>
+                  {projects.length > 0 && (
+                    <span className="px-1.5 py-0.5 bg-[var(--br-card)] text-[10px] font-bold tabular-nums">
+                      {projects.length}
+                    </span>
+                  )}
+                </button>
                 <ThemeToggle />
               </div>
             </div>
@@ -570,15 +818,19 @@ export function BriefReadyApp() {
                   <ClarificationEngine
                     analysis={analysis}
                     activityLog={activityLog}
+                    studioName={branding.studioName}
                     focusedFindingId={clarifyFocusId}
                     onSaveClarification={handleSaveClarification}
+                    onBulkApplyClarifications={handleBulkApplyClarifications}
                     onRegenerateBrief={handleRegenerateBrief}
                     onNotify={notify}
                   />
                 )}
                 {activeModule === "brief" && (
                   <ProjectBriefEditor
+                    analysis={analysis}
                     brief={brief}
+                    briefHistory={briefHistory}
                     onUpdateBrief={setBrief}
                     onRegenerate={handleRegenerateBrief}
                     onNotify={notify}
@@ -588,6 +840,8 @@ export function BriefReadyApp() {
                   <OutputGenerator
                     analysis={analysis}
                     brief={brief}
+                    branding={branding}
+                    onUpdateBranding={handleUpdateBranding}
                     onNotify={notify}
                   />
                 )}

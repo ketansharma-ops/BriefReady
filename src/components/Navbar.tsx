@@ -1,12 +1,14 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { ArrowRight, Menu, X, FolderOpen } from "lucide-react";
 import { BrandMark } from "./BrandMark";
 import { ThemeToggle } from "./ThemeToggle";
 
 interface NavbarProps {
   onStartAnalysing: () => void;
+  onOpenProjects: () => void;
+  projectCount: number;
   engineLabel: string;
   isLive: boolean;
 }
@@ -18,7 +20,13 @@ const NAV_LINKS = [
   { href: "#about", label: "About" },
 ];
 
-export function Navbar({ onStartAnalysing, engineLabel, isLive }: NavbarProps) {
+export function Navbar({
+  onStartAnalysing,
+  onOpenProjects,
+  projectCount,
+  engineLabel,
+  isLive,
+}: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -49,10 +57,10 @@ export function Navbar({ onStartAnalysing, engineLabel, isLive }: NavbarProps) {
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-2.5 shrink-0">
+        <div className="hidden md:flex items-center gap-2 shrink-0">
           <div
             title={engineLabel}
-            className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 border border-[var(--br-border)] bg-[var(--br-card)]"
+            className="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 border border-[var(--br-border)] bg-[var(--br-card)]"
           >
             <span
               className={`w-1.5 h-1.5 rounded-full ${
@@ -63,6 +71,19 @@ export function Navbar({ onStartAnalysing, engineLabel, isLive }: NavbarProps) {
               {isLive ? "AI Ready" : "Demo Mode"}
             </span>
           </div>
+          <button
+            type="button"
+            onClick={onOpenProjects}
+            className="inline-flex items-center gap-1.5 px-3 py-2 border border-[var(--br-border)] bg-[var(--br-surface)] hover:bg-[var(--br-card)] text-xs font-semibold text-[var(--br-ink)] transition-colors cursor-pointer"
+          >
+            <FolderOpen className="w-3.5 h-3.5 text-[var(--br-accent)]" />
+            <span>Projects</span>
+            {projectCount > 0 && (
+              <span className="px-1.5 py-0.5 bg-[var(--br-card)] text-[10px] font-bold tabular-nums">
+                {projectCount}
+              </span>
+            )}
+          </button>
           <ThemeToggle />
           <button
             type="button"
@@ -75,6 +96,14 @@ export function Navbar({ onStartAnalysing, engineLabel, isLive }: NavbarProps) {
         </div>
 
         <div className="flex md:hidden items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenProjects}
+            aria-label="Open saved projects"
+            className="p-2 border border-[var(--br-border)] bg-[var(--br-surface)] text-[var(--br-ink)] cursor-pointer"
+          >
+            <FolderOpen className="w-4 h-4 text-[var(--br-accent)]" />
+          </button>
           <ThemeToggle />
           <button
             type="button"

@@ -1,13 +1,17 @@
-import type { AnalysisResult, ProjectBrief } from "./types";
+import { buildTimelineEstimate } from "./timeline";
+import type { AnalysisResult, BrandSettings, ProjectBrief } from "./types";
 import { slugifyFilename } from "./utils";
 
 /**
- * Browser-side editorial PDF exporter using dynamic jsPDF import so initial
- * bundle size stays lean.
+ * Browser-side editorial PDF exporter using dynamic jsPDF import.
+ * Supports custom freelancer/studio branding (name, tagline, contact info, logo)
+ * and optional rough timeline ranges.
  */
 export async function exportProjectBriefPdf(
   analysis: AnalysisResult,
-  brief: ProjectBrief
+  brief: ProjectBrief,
+  branding?: BrandSettings,
+  includeTimeline = true
 ): Promise<void> {
   const { jsPDF } = await import("jspdf");
   const doc = new jsPDF({ unit: "pt", format: "a4" });
@@ -18,36 +22,56 @@ export async function exportProjectBriefPdf(
   const maxWidth = pageWidth - marginX * 2;
   let y = 0;
 
+  const studioName = (branding?.studioName || "BriefReady").trim();
+  const tagline = (branding?.tagline || "Evidence-First Project Brief").trim();
+  const contactParts = [
+    branding?.contactEmail?.trim(),
+    branding?.contactPhone?.trim(),
+    branding?.website?.trim(),
+  ].filter(Boolean) as string[];
+  const footerNote =
+    branding?.footerNote?.trim() ||
+    'BriefReady — Items marked "To be confirmed" are unresolved decisions, not confirmed commitments.';
+
   const ensureSpace = (needed: number) => {
-    if (y + needed > pageHeight - 52) {
+    if (y + needed > pageHeight - 54) {
       doc.addPage();
       y = 48;
     }
   };
 
-  // Editorial dark header band
-  doc.setFillColor(21, 21, 21); // #151515
-  doc.rect(0, 0, pageWidth, 126, "F");
+  // Header band
+  doc.setFillColor(27, 26, 24);
+  doc.rect(0, 0, pageWidth, contactParts.length > 0 ? 142 : 128, "F");
 
-  // Vivid orange-red accent bar
-  doc.setFillColor(244, 81, 39); // #F45127
-  doc.rect(0, 126, pageWidth, 5, "F");
+  // Accent bar
+  doc.setFillColor(227, 82, 43);
+  doc.rect(0, contactParts.length > 0 ? 142 : 128, pageWidth, 4, "F");
 
-  doc.setTextColor(244, 81, 39);
+  // Optional uploaded logo in top-right of header
+  let titleMaxWidth = maxWidth;
+  if (branding?.logoDataUrl) {
+    try {
+      const format = branding.logoDataUrl.includes("image/jpeg") ? "JPEG" : "PNG";
+      doc.addImage(branding.logoDataUrl, format, pageWidth - marginX - 52, 26, 52, 52);
+      titleMaxWidth = maxWidth - 68;
+    } catch {
+      // Ignore malformed images gracefully
+    }
+  }
+
+  doc.setTextColor(227, 82, 43);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(9);
-  doc.text("BRIEFREADY  /  EVIDENCE-FIRST PROJECT BRIEF", marginX, 34);
+  doc.text(`${studioName.toUpperCase()}  ·  ${tagline.toUpperCase()}`, marginX, 34);
 
-  doc.setTextColor(243, 241, 236);
+  doc.setTextColor(241, 239, 234);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(22);
-  const titleLines = doc.splitTextToSize(
-    brief.projectTitle.toUpperCase(),
-    maxWidth
-  );
+  doc.setFontSize(21);
+  const titleLines = doc.splitTextToSize(brief.projectTitle, titleMaxWidth);
   doc.text(titleLines.slice(0, 2), marginX, 64);
 
-  doc.setTextColor(190, 185, 178);
+  doc.setTextColor(180, 175, 168);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9.5);
   const metaLine = `Category: ${brief.category}   |   Brief v${brief.version}   |   Generated: ${new Date(
@@ -55,24 +79,29 @@ export async function exportProjectBriefPdf(
   ).toLocaleDateString()}`;
   doc.text(metaLine, marginX, 108);
 
-  y = 156;
+  if (contactParts.length > 0) {
+    doc.setTextColor(215, 210, 200);
+    doc.setFontSize(8.5);
+    doc.text(contactParts.join("   ·   "), marginX, 126);
+  }
 
-  // Demo badge if demo mode
+  y = contactParts.length > 0 ? 172 : 158;
+
   if (analysis.isDemo) {
-    doc.setFillColor(248, 217, 204);
+    doc.setFillColor(247, 226, 216);
     doc.rect(marginX, y - 12, maxWidth, 24, "F");
-    doc.setTextColor(140, 45, 18);
+    doc.setTextColor(127, 49, 25);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.5);
     doc.text(
-      "PREVIEW DEMO OUTPUT — Configure an AI API key for live model analysis.",
+      "PREVIEW DEMO OUTPUT — Configure GEMINI_API_KEY for live model analysis.",
       marginX + 10,
       y + 3
     );
     y += 28;
   }
 
-  // Summary counters row
+  // Summary counters
   const confirmedCount = analysis.findings.filter(
     (f) => f.status === "CONFIRMED"
   ).length;
@@ -101,23 +130,23 @@ export async function exportProjectBriefPdf(
     doc.text(String(count), x + 12, y + 38);
   };
 
-  drawMetric(marginX, "CONFIRMED", confirmedCount, [244, 81, 39], [255, 255, 255]);
+  drawMetric(marginX, "CONFIRMED", confirmedCount, [227, 82, 43], [255, 255, 255]);
   drawMetric(
     marginX + boxW + 8,
     "UNCLEAR",
     unclearCount,
-    [248, 217, 204],
-    [23, 23, 23]
+    [247, 226, 216],
+    [31, 30, 28]
   );
   drawMetric(
     marginX + (boxW + 8) * 2,
     "MISSING",
     missingCount,
-    [21, 21, 21],
-    [243, 241, 236]
+    [27, 26, 24],
+    [241, 239, 234]
   );
 
-  y += 66;
+  y += 68;
 
   // Sections
   for (const section of brief.sections) {
@@ -132,17 +161,16 @@ export async function exportProjectBriefPdf(
 
     ensureSpace(44);
 
-    // Section heading with rule
-    doc.setTextColor(244, 81, 39);
+    doc.setTextColor(227, 82, 43);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
+    doc.setFontSize(9.5);
     doc.text(section.number, marginX, y);
 
-    doc.setTextColor(23, 23, 23);
-    doc.setFontSize(12);
-    doc.text(section.title.toUpperCase(), marginX + 22, y);
+    doc.setTextColor(31, 30, 28);
+    doc.setFontSize(11.5);
+    doc.text(section.title, marginX + 22, y);
 
-    doc.setDrawColor(23, 23, 23);
+    doc.setDrawColor(215, 210, 199);
     doc.setLineWidth(0.75);
     doc.line(marginX, y + 6, pageWidth - marginX, y + 6);
     y += 20;
@@ -159,10 +187,10 @@ export async function exportProjectBriefPdf(
 
       const badgeColor: [number, number, number] =
         item.status === "CONFIRMED"
-          ? [244, 81, 39]
+          ? [227, 82, 43]
           : item.status === "UNCLEAR"
-            ? [140, 45, 18]
-            : [60, 60, 58];
+            ? [127, 49, 25]
+            : [82, 78, 73];
 
       const wrapped = doc.splitTextToSize(item.text, maxWidth - 10);
       const quoteLines = item.evidenceQuote
@@ -177,7 +205,7 @@ export async function exportProjectBriefPdf(
       doc.text(badge, marginX + 4, y);
       y += 11;
 
-      doc.setTextColor(23, 23, 23);
+      doc.setTextColor(31, 30, 28);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9.5);
       doc.text(wrapped, marginX + 4, y);
@@ -196,7 +224,7 @@ export async function exportProjectBriefPdf(
     if (section.customText.trim()) {
       const lines = doc.splitTextToSize(section.customText.trim(), maxWidth - 8);
       ensureSpace(lines.length * 12 + 12);
-      doc.setTextColor(23, 23, 23);
+      doc.setTextColor(31, 30, 28);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(9.5);
       doc.text(lines, marginX + 4, y);
@@ -205,13 +233,13 @@ export async function exportProjectBriefPdf(
 
     if (section.userNote.trim()) {
       const noteLines = doc.splitTextToSize(
-        `User Note: ${section.userNote.trim()}`,
+        `Note: ${section.userNote.trim()}`,
         maxWidth - 16
       );
       ensureSpace(noteLines.length * 11 + 14);
-      doc.setFillColor(232, 230, 225);
+      doc.setFillColor(236, 233, 226);
       doc.rect(marginX + 4, y - 9, maxWidth - 8, noteLines.length * 11 + 10, "F");
-      doc.setTextColor(65, 62, 58);
+      doc.setTextColor(78, 74, 69);
       doc.setFont("helvetica", "italic");
       doc.setFontSize(8.5);
       doc.text(noteLines, marginX + 10, y + 2);
@@ -221,21 +249,63 @@ export async function exportProjectBriefPdf(
     y += 10;
   }
 
-  // Footer across all pages
+  // Optional Feature #8: Rough Timeline & Effort Ranges section
+  if (includeTimeline) {
+    const timeline = buildTimelineEstimate(analysis);
+    ensureSpace(120);
+    doc.setTextColor(227, 82, 43);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.5);
+    doc.text("12", marginX, y);
+    doc.setTextColor(31, 30, 28);
+    doc.setFontSize(11.5);
+    doc.text("Rough Timeline & Effort Range", marginX + 22, y);
+    doc.setDrawColor(215, 210, 199);
+    doc.line(marginX, y + 6, pageWidth - marginX, y + 6);
+    y += 20;
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10);
+    doc.text(
+      `Estimated total: ${timeline.totalMinDays}–${timeline.totalMaxDays} working days (${timeline.totalMinWeeks} – ${timeline.totalMaxWeeks})`,
+      marginX + 4,
+      y
+    );
+    y += 14;
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(9);
+    for (const p of timeline.phases) {
+      ensureSpace(24);
+      doc.setTextColor(31, 30, 28);
+      doc.text(`• ${p.phase}: ${p.minDays}–${p.maxDays} days`, marginX + 8, y);
+      y += 12;
+      doc.setTextColor(118, 113, 105);
+      doc.setFontSize(8);
+      doc.text(p.summary, marginX + 16, y);
+      doc.setFontSize(9);
+      y += 13;
+    }
+
+    const discLines = doc.splitTextToSize(timeline.disclaimer, maxWidth - 8);
+    ensureSpace(discLines.length * 10 + 8);
+    doc.setTextColor(118, 113, 105);
+    doc.setFont("helvetica", "italic");
+    doc.setFontSize(8);
+    doc.text(discLines, marginX + 4, y + 2);
+  }
+
+  // Footer
   const totalPages = doc.getNumberOfPages();
   for (let p = 1; p <= totalPages; p++) {
     doc.setPage(p);
-    doc.setDrawColor(214, 210, 201);
+    doc.setDrawColor(215, 210, 199);
     doc.setLineWidth(0.5);
     doc.line(marginX, pageHeight - 36, pageWidth - marginX, pageHeight - 36);
-    doc.setTextColor(119, 115, 110);
+    doc.setTextColor(118, 113, 105);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.text(
-      "BriefReady — Items marked \"To be confirmed\" are unresolved decisions, not confirmed commitments.",
-      marginX,
-      pageHeight - 22
-    );
+    doc.setFontSize(7.5);
+    doc.text(footerNote.slice(0, 95), marginX, pageHeight - 22);
     doc.text(
       `Page ${p} of ${totalPages}`,
       pageWidth - marginX,
@@ -244,5 +314,7 @@ export async function exportProjectBriefPdf(
     );
   }
 
-  doc.save(`briefready-${slugifyFilename(brief.projectTitle)}-v${brief.version}.pdf`);
+  doc.save(
+    `${slugifyFilename(studioName)}-${slugifyFilename(brief.projectTitle)}-v${brief.version}.pdf`
+  );
 }
